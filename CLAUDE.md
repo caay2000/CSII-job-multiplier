@@ -1,6 +1,6 @@
 # Job Multiplier
 
-Repo privado `caay2000/CSII-job-multiplier`. Uso en `README.md`, diseño en `docs/feature/`,
+Repo público `caay2000/CSII-job-multiplier`. Uso en `README.md`, diseño en `docs/feature/`,
 investigación en `docs/technical-notes.md`, pruebas manuales en `docs/in-game-checklist.md`.
 
 ## Qué se ha hecho y por qué
