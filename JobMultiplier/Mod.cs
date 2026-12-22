@@ -22,7 +22,7 @@ namespace JobMultiplier
             try
             {
                 RegisterSetting();
-                updateSystem.UpdateAt<CityClassificationSystem>(SystemUpdatePhase.GameSimulation);
+                updateSystem.UpdateAt<CityClassificationSystem>(SystemUpdatePhase.UIUpdate);
             }
             catch (System.Exception e)
             {
