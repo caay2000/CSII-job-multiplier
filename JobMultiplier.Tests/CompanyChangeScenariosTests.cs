@@ -45,23 +45,36 @@ namespace JobMultiplier.Tests
         public void ChangeCompanyResetBuildsBaseFromCapNotFromPlayerNumber()
         {
             var company = Pinned(property: 1, original: 20, target: 30);
-            company.Current = 300;
-            Tick(company, property: 1, cap: 20, factor: 150, overridden: true);
-            Assert.True(company.HasBaseline);
-            Assert.Equal(0, company.Original);
             company.Current = 500;
-            CompanyPinDecision released = Tick(company, property: 1, cap: 20, factor: 150);
-            Assert.Equal(30, released.Write);
-            Assert.Equal(30, company.Current);
+            CompanyPinDecision fixedDecision = Tick(company, property: 1, cap: 30, factor: 150, overridden: true);
+            Assert.Equal(-1, fixedDecision.Write);
+            Assert.False(company.HasBaseline);
+            company.Current = 20;
+            CompanyPinDecision released = Tick(company, property: 1, cap: 30, factor: 150);
+            Assert.Equal(45, released.Write);
+            Assert.Equal(45, company.Current);
         }
 
         [Fact]
-        public void ChangeCompanyResetAtHundredPercentRestoresCap()
+        public void UnpinnedHundredPercentCompanyIsNotWrittenThroughOverrideAndReset()
         {
-            var company = new Company { Property = 1, Current = 300 };
-            Tick(company, property: 1, cap: 20, factor: 150, overridden: true);
-            CompanyPinDecision released = Tick(company, property: 1, cap: 20, factor: 100);
-            Assert.Equal(CompanyPinAction.Restored, released.Action);
+            var company = new Company { Property = 1, Current = 20 };
+            Assert.Equal(-1, Tick(company, property: 1, cap: 30, factor: 100, overridden: true).Write);
+            Assert.False(company.HasBaseline);
+            company.Current = 20;
+            Assert.Equal(-1, Tick(company, property: 1, cap: 30, factor: 100).Write);
+            Assert.False(company.HasBaseline);
+            Assert.Equal(20, company.Current);
+        }
+
+        [Fact]
+        public void ChangeCompanyResetAtHundredPercentWritesNothingAfterPin()
+        {
+            var company = Pinned(property: 1, original: 20, target: 30);
+            company.Current = 500;
+            Tick(company, property: 1, cap: 30, factor: 150, overridden: true);
+            company.Current = 20;
+            Assert.Equal(-1, Tick(company, property: 1, cap: 30, factor: 100).Write);
             Assert.Equal(20, company.Current);
             Assert.False(company.HasBaseline);
         }
