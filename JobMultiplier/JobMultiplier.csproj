@@ -4,7 +4,7 @@
     <LangVersion>9.0</LangVersion>
     <AssemblyName>JobMultiplier</AssemblyName>
     <RootNamespace>JobMultiplier</RootNamespace>
-    <Version>0.1.5</Version>
+    <Version>0.1.6</Version>
     <Nullable>disable</Nullable>
     <DefaultItemExcludes>$(DefaultItemExcludes);UI/**</DefaultItemExcludes>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
