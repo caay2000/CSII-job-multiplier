@@ -7,15 +7,16 @@ namespace JobMultiplier.Core
         const double Limit = 1000000;
 
         FactorTable m_Table = new FactorTable();
+        FactorTable m_Applied = new FactorTable();
 
         public FactorTable Table => m_Table;
 
-        public bool HasChanges { get; private set; }
+        public bool HasChanges => !m_Table.SameAs(m_Applied);
 
         public void Begin(FactorTable applied)
         {
+            m_Applied = applied.Copy();
             m_Table = applied.Copy();
-            HasChanges = false;
         }
 
         public void SetCategory(string category, double percent)
@@ -26,7 +27,6 @@ namespace JobMultiplier.Core
                 return;
             }
             m_Table.SetCategoryFactor(parsed, Round(percent));
-            HasChanges = true;
         }
 
         public void SetItem(string key, double percent)
@@ -36,7 +36,6 @@ namespace JobMultiplier.Core
                 return;
             }
             m_Table.SetItemFactor(key, Round(percent));
-            HasChanges = true;
         }
 
         public void ClearItem(string key)
@@ -46,13 +45,11 @@ namespace JobMultiplier.Core
                 return;
             }
             m_Table.ClearItemFactor(key);
-            HasChanges = true;
         }
 
         public void RestoreVanilla()
         {
             m_Table.Reset();
-            HasChanges = true;
         }
 
         static bool IsNumber(double value)

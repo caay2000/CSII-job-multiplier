@@ -62,6 +62,30 @@ namespace JobMultiplier.Core
             return copy;
         }
 
+        public bool SameAs(FactorTable other)
+        {
+            foreach (Category category in Enum.GetValues(typeof(Category)))
+            {
+                if (m_CategoryFactors[category] != other.m_CategoryFactors[category])
+                {
+                    return false;
+                }
+            }
+            if (m_ItemFactors.Count != other.m_ItemFactors.Count)
+            {
+                return false;
+            }
+            foreach (KeyValuePair<string, int> pair in m_ItemFactors)
+            {
+                int otherFactor;
+                if (!other.m_ItemFactors.TryGetValue(pair.Key, out otherFactor) || otherFactor != pair.Value)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         public void Reset()
         {
             m_ItemFactors.Clear();

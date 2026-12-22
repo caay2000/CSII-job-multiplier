@@ -14,11 +14,16 @@ namespace JobMultiplier.Tests
             Assert.Equal(0, city.VacanciesAfter);
         }
 
+        static WorkplaceReading WithSlots(int gameMax, int current, int occupied, WorkplaceSlots slots)
+        {
+            return new WorkplaceReading("industry.Food", WorkplaceKind.Company, new WorkplaceCounts { Buildings = 1, GameMax = gameMax, Current = current, Occupied = occupied, Slots = slots });
+        }
+
         [Fact]
-        public void NewJobsAfterAFactorCountAsUneducatedVacancies()
+        public void NewJobsFillTheUneducatedSlotsTheGameHasForThem()
         {
             var city = new CityTotals();
-            var reading = ClassificationReportTests.Company("industry.Food", 30, 10, 10, 0);
+            var reading = WithSlots(30, 10, 10, new WorkplaceSlots(jobs => new[] { jobs, 0, 0, 0, 0 }, new[] { 10, 0, 0, 0, 0 }));
             city.Add(reading, new PreviewFigures(20, 0));
             Assert.Equal(10, city.VacanciesAfter);
             Assert.Equal(10, city.VacanciesUneducatedAfter);
@@ -26,12 +31,24 @@ namespace JobMultiplier.Tests
         }
 
         [Fact]
-        public void ExtraSlotsAreTheOnlyUneducatedOnesAddedAfterAFactor()
+        public void NewEducatedSlotsAreNotCountedAsUneducated()
         {
             var city = new CityTotals();
-            var reading = ClassificationReportTests.Company("industry.Food", 30, 10, 4, 0);
+            var reading = WithSlots(30, 10, 4, new WorkplaceSlots(jobs => new[] { 0, 0, 0, jobs, 0 }, new[] { 0, 0, 0, 4, 0 }));
             city.Add(reading, new PreviewFigures(12, 0));
             Assert.Equal(8, city.VacanciesAfter);
+            Assert.Equal(0, city.VacanciesUneducatedAfter);
+            Assert.Equal(8, city.VacanciesEducatedAfter);
+        }
+
+        [Fact]
+        public void SlotsSplitTheNewJobsByLevel()
+        {
+            var city = new CityTotals();
+            var reading = WithSlots(30, 10, 4, new WorkplaceSlots(jobs => new[] { jobs / 2, 0, 0, jobs - jobs / 2, 0 }, new[] { 4, 0, 0, 0, 0 }));
+            city.Add(reading, new PreviewFigures(12, 0));
+            Assert.Equal(1, city.VacanciesUneducated);
+            Assert.Equal(5, city.VacanciesEducated);
             Assert.Equal(2, city.VacanciesUneducatedAfter);
             Assert.Equal(6, city.VacanciesEducatedAfter);
         }
