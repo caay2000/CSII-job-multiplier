@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job Multiplier – window mockup</title>
+<style>
+/*FONTS*/
+:root{--panel:rgba(20,28,43,.96);--line:rgba(255,255,255,.08);--primary:#3d8fe0;--grad-top:#55aef5;--grad-bottom:#2f7fd0;--text:#f2f5f9;--text2:#a9b6c8;--sec:#8fa0b8;--title:#7cc6ff;--ok:#6bdc7a;--soft:rgba(255,255,255,.07);--dark:rgba(0,0,0,.45)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Overpass,sans-serif;font-size:14px;color:var(--text);background:radial-gradient(circle at 70% 30%,#4a5a48,#1d2620 60%,#12171a)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:var(--soft);border-radius:4px}
+button:hover{background:rgba(255,255,255,.16)}
+.fab{position:fixed;left:16px;top:16px;width:44px;height:44px;border-radius:50%;padding:10px;background-image:linear-gradient(var(--grad-top),var(--grad-bottom))}
+img{width:100%;height:100%;object-fit:contain}
+.win{position:fixed;left:76px;top:16px;width:1240px;height:min(820px,calc(100vh - 60px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.win.hidden{display:none}
+.head{position:relative;height:52px;flex:none;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line)}
+.title{font-size:20px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--title)}
+.close{position:absolute;right:12px;top:12px;width:28px;height:28px;background:transparent}
+.cols{flex:1;min-height:0;display:flex}
+.side{width:220px;flex:none;padding:12px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.cat{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px;margin-bottom:4px;text-align:left;background:transparent}
+.cat i{width:24px;height:24px}
+.cat b{flex:1}
+.cat span{color:var(--text2);font-size:12px}
+.cat.on{background:rgba(61,143,224,.35)}
+.note{margin-top:auto;color:var(--text2);font-size:12px;line-height:17px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.all{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.all h2{flex:1;margin:0;font-size:18px}
+.all small{display:block;color:var(--text2);font-size:12px;font-weight:400}
+.list{flex:1;overflow-y:auto;scrollbar-gutter:stable;padding:0 16px 12px}
+.num{width:74px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.num.result{font-weight:700}
+.num.up{color:var(--ok)}
+.num.fixed{color:#fbbf77}
+.num.outside{color:#c9a7ff}
+.city{flex:none;border-bottom:1px solid var(--line)}
+.city .totals{border-bottom:none;background:rgba(61,143,224,.14)}
+.cols-head{display:flex;gap:10px;padding:8px 22px 0;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--sec)}
+.cols-head .name{flex:1}
+.cols-head .tag{flex:none}
+.cols-head .ctl{width:178px;flex:none;text-align:center}
+.totals{display:flex;gap:28px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--dark)}
+.totals div{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--sec)}
+.totals b{display:block;font-size:20px;letter-spacing:0;color:var(--text)}
+.totals .sample{margin-left:auto;align-self:center;padding:4px 8px;border-radius:3px;background:#fbbf77;color:#1d2028;font-weight:700}
+h3{margin:14px 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--sec)}
+.row{display:flex;align-items:center;gap:10px;height:38px;padding:0 6px;border-radius:3px}
+.row:hover{background:var(--soft)}
+.row i{width:24px;height:24px;flex:none}
+.row .name{flex:1}
+.tag{width:74px;text-align:right;font-size:12px;color:var(--text2)}
+.row.own .tag{color:var(--ok)}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:30px;height:30px;font-weight:700}
+.step input{width:70px;height:30px;text-align:center;border:1px solid rgba(255,255,255,.22);border-radius:4px;background:rgba(0,0,0,.3)}
+.row:not(.own) .step input{color:var(--sec)}
+.reset{width:30px;height:30px;visibility:hidden}
+.row.own .reset{visibility:visible}
+.foot{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line)}
+.status{flex:1;font-size:13px;color:var(--text2)}
+.foot button{height:36px;padding:0 16px;font-weight:700}
+.apply{background-image:linear-gradient(var(--grad-top),var(--grad-bottom))}
+</style>
+</head>
+<body>
+<button class="fab" id="fab" title="Job Multiplier"></button>
+<div class="win" id="win">
+  <div class="head"><div class="title">Job Multiplier</div><button class="close" id="close">✕</button></div>
+  <div class="city"><div class="totals" id="city"></div></div>
+  <div class="cols">
+    <div class="side" id="side"></div>
+    <div class="main">
+      <div class="all" id="all"></div>
+      <div class="totals" id="totals"></div>
+      <div class="cols-head"><div class="name">Area</div><div class="tag"></div><div class="num">Original</div><div class="num">Filled</div><div class="num">Outside</div><div class="ctl">Factor</div><div class="num">Multiplied</div><div class="num">Fixed (CC)</div><div class="num">Total</div></div>
+      <div class="list" id="list"></div>
+      <div class="foot"><div class="status" id="status"></div><button id="clear">Reset everything</button><button class="apply" id="apply">Apply</button></div>
+    </div>
+  </div>
+</div>
+<script>
+const DATA = /*DATA*/;
+const MIN = 25, MAX = 500, STEP = 5;
+const base = Object.fromEntries(DATA.map(c => [c.id, 100]));
+const own = {};
+let current = DATA[0];
+let status = "No pending changes.";
+const $ = id => document.getElementById(id);
+DATA.forEach((c, ci) => c.groups.flatMap(g => g.items).forEach((item, i) => {
+  const seed = (ci * 97 + i * 53 + 31) % 101;
+  item.original = seed * 9 + 40;
+  item.fixed = c.id !== "services" && seed % 4 === 0 ? seed + 20 : 0;
+  item.filled = Math.round((item.original + item.fixed) * (82 + seed % 17) / 100);
+  item.outside = Math.round(item.filled * (3 + seed % 14) / 100);
+}));
+const UNEMPLOYED = 6240;
+const items = cat => cat.groups.flatMap(g => g.items);
+const factor = (cat, item) => own[key(cat, item)] ?? base[cat.id];
+const figures = (cat, item) => {
+  const multiplied = Math.round(item.original * factor(cat, item) / 100);
+  return { original: item.original, filled: item.filled, outside: item.outside, multiplied, fixed: item.fixed, total: multiplied + item.fixed };
+};
+const sum = (cat) => items(cat).map(i => figures(cat, i)).reduce((a, f) => ({
+  original: a.original + f.original, multiplied: a.multiplied + f.multiplied, fixed: a.fixed + f.fixed, total: a.total + f.total, filled: a.filled + f.filled, outside: a.outside + f.outside
+}), { original: 0, multiplied: 0, fixed: 0, total: 0, filled: 0, outside: 0 });
+const count = n => n.toLocaleString("en-US");
+const number = (text, kind = "") => el("div", { className: "num " + kind, textContent: text });
+const stat = (label, value) => el("div", { textContent: label }, el("b", { textContent: value }));
+const clamp = v => Math.min(MAX, Math.max(MIN, Math.round(v) || 100));
+const key = (cat, item) => cat.id + "/" + item.id;
+const overrides = cat => Object.keys(own).filter(k => k.startsWith(cat.id + "/")).length;
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+const picture = src => el("i", {}, el("img", { src }));
+
+function stepper(value, set) {
+  const input = el("input", { value: value + "%", onchange: e => set(clamp(parseFloat(e.target.value))) });
+  return el("div", { className: "step" },
+    el("button", { textContent: "−", onclick: () => set(clamp(value - STEP)) }), input,
+    el("button", { textContent: "+", onclick: () => set(clamp(value + STEP)) }));
+}
+
+function change(action) {
+  action();
+  status = "Pending changes. Press Apply.";
+  render();
+}
+
+function row(item) {
+  const k = key(current, item), mine = k in own;
+  const f = figures(current, item);
+  return el("div", { className: "row" + (mine ? " own" : "") },
+    picture(item.icon), el("div", { className: "name", textContent: item.name }),
+    el("div", { className: "tag", textContent: mine ? "custom" : "inherited" }),
+    number(count(f.original)),
+    number(count(f.filled)),
+    number(count(f.outside), "outside"),
+    stepper(mine ? own[k] : base[current.id], v => change(() => own[k] = v)),
+    el("button", { className: "reset", textContent: "↺", title: "Inherit again", onclick: () => change(() => delete own[k]) }),
+    number(count(f.multiplied), "result" + (f.multiplied > f.original ? " up" : "")),
+    number(f.fixed ? count(f.fixed) : "–", f.fixed ? "fixed" : ""),
+    number(count(f.total), "result"));
+}
+
+function render() {
+  const scroll = $("list").scrollTop;
+  $("side").replaceChildren(...DATA.map(c => el("button", { className: "cat" + (c === current ? " on" : ""), onclick: () => { current = c; render(); $("list").scrollTop = 0; } },
+    picture(c.icon), el("b", { textContent: c.name }), el("span", { textContent: base[c.id] + "%" + (overrides(c) ? " · " + overrides(c) : "") }))),
+    el("div", { className: "note", textContent: "100% = vanilla. Companies with a worker number fixed in Change Company are never touched." }));
+  const title = el("h2", { textContent: "All " + current.name.toLowerCase() });
+  title.append(el("small", { textContent: "Applies to every row below without a custom value." }));
+  $("all").replaceChildren(title, stepper(base[current.id], v => change(() => base[current.id] = v)));
+  const t = sum(current);
+  const all = DATA.map(sum).reduce((a, x) => ({ before: a.before + x.original + x.fixed, after: a.after + x.total, filled: a.filled + x.filled, outside: a.outside + x.outside }), { before: 0, after: 0, filled: 0, outside: 0 });
+  $("city").replaceChildren(stat("City jobs", count(all.before) + " → " + count(all.after)), stat("Filled now", count(all.filled)),
+    stat("By outside commuters", count(all.outside)), stat("Vacant now → after", count(all.before - all.filled) + " → " + count(all.after - all.filled)),
+    stat("Unemployed residents", count(UNEMPLOYED)),
+    el("div", { className: "sample", textContent: "SAMPLE FIGURES" }));
+  $("totals").replaceChildren(stat("Original", count(t.original)), stat("Filled", count(t.filled)), stat("Outside commuters", count(t.outside)),
+    stat("Multiplied", count(t.multiplied)), stat("Fixed in Change Company", count(t.fixed)), stat("New jobs here", "+" + count(t.total - t.original - t.fixed)));
+  $("list").replaceChildren(...current.groups.flatMap(g => [el("h3", { textContent: g.name }), ...g.items.map(row)]));
+  $("list").scrollTop = scroll;
+  $("status").textContent = status;
+}
+
+$("fab").append(el("img", { src: DATA[0].icon }));
+$("fab").onclick = () => $("win").classList.toggle("hidden");
+$("close").onclick = () => $("win").classList.add("hidden");
+$("clear").onclick = () => change(() => { for (const k in own) delete own[k]; for (const k in base) base[k] = 100; });
+$("apply").onclick = () => { status = "Applied (mockup: nothing changes in the game)."; render(); };
+
+const demo = location.hash.slice(1);
+if (demo) {
+  base.industry = 120;
+  own["industry/Wood"] = 150;
+  own["industry/Timber"] = 150;
+  own["services/SchoolElementary"] = 200;
+  current = DATA.find(c => c.id === demo) || DATA[0];
+}
+render();
+</script>
+</body>
+</html>
