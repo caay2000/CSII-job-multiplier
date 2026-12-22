@@ -248,6 +248,18 @@ namespace JobMultiplier.Tests
         }
 
         [Fact]
+        public void ReportPassReachesTheTargetAfterApply()
+        {
+            var company = new Company { Workers = 20, Cap = 20, Factor = 200 };
+            company.Tick(0, 1);
+            company.Apply(1);
+            company.Tick(0, 1);
+            Assert.Equal(40, company.Workers);
+            Assert.True(company.HasBaseline);
+            Assert.Equal(20, company.Original);
+        }
+
+        [Fact]
         public void MoveAcrossStaleTicksDoesNotAccumulate()
         {
             var company = new Company { HasBaseline = true, Property = 1, Original = 20, Target = 40, Workers = 40, Cap = 25, Factor = 200 };
