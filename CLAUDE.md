@@ -20,4 +20,9 @@ investigación en `docs/technical-notes.md`, pruebas manuales en `docs/in-game-c
 - Errores conocidos de la checklist: la sección 4 dice "overridden by" y el log "fixed by";
   tras subida de nivel se espera `max(tope, originales) × factor`.
 - Sin medir el coste por tick ni confirmar que la partida carga al quitar el mod.
-- Sin decidir si se publica.
+- Antes de publicar: en la ventana, Occupied supera a City jobs (90707 frente a 76571; industria 25847 frente a
+  23054) y la gráfica del juego marca unos 91000 empleos. Oficinas y servicios cuadran. Sin investigar.
+- Puede publicarse tras la próxima partida, con las capturas de `docs/screenshots/`.
+- El mockup generado (`docs/mockups/multiplier-window.html`) lleva iconos, fuentes y textos del juego: no
+  commitearlo. Se quitó del historial; las PRs 1 a 10 aún lo contienen y se ha aceptado.
+- Changelog en inglés.
