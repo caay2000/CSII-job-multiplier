@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using Game.Buildings;
 using Game.City;
-using Game.Companies;
 using Game.Common;
+using Game.Companies;
 using Game.Prefabs;
 using JobMultiplier.Core;
 using Unity.Collections;
@@ -19,28 +19,24 @@ namespace JobMultiplier.Systems
         readonly bool m_Verbose;
         readonly WorkplaceReader m_Reader;
         readonly UpgradeSplitter m_Upgrades;
-        ComponentLookup<PrefabRef> m_PrefabRefs;
-        BufferLookup<InstalledUpgrade> m_InstalledUpgrades;
-        ComponentLookup<Deleted> m_Deleteds;
+        readonly AuthoredPrefabs m_Authored;
+        readonly FactorTable m_Factors;
+        readonly ServiceLookups m_Lookups;
         ComponentLookup<WorkplaceData> m_Workplaces;
         ComponentLookup<SchoolData> m_Schools;
-        BufferLookup<Game.Buildings.Student> m_Students;
-        ComponentLookup<SpawnableBuildingData> m_Spawnables;
 
-        public ServiceScanner(EntityManager entityManager, Func<Entity, string> prefabName, bool verbose, ServiceLookups lookups, WorkplaceReader reader, UpgradeSplitter upgrades)
+        public ServiceScanner(EntityManager entityManager, Func<Entity, string> prefabName, bool verbose, ServiceLookups lookups, WorkplaceReader reader, UpgradeSplitter upgrades, AuthoredPrefabs authored, FactorTable factors)
         {
             m_EntityManager = entityManager;
             m_PrefabName = prefabName;
             m_Verbose = verbose;
             m_Reader = reader;
             m_Upgrades = upgrades;
-            m_PrefabRefs = lookups.PrefabRefs;
-            m_InstalledUpgrades = lookups.InstalledUpgrades;
-            m_Deleteds = lookups.Deleteds;
+            m_Authored = authored;
+            m_Factors = factors;
+            m_Lookups = lookups;
             m_Workplaces = lookups.Workplaces;
             m_Schools = lookups.Schools;
-            m_Students = lookups.Students;
-            m_Spawnables = lookups.Spawnables;
         }
 
         public int Scan(NativeArray<Entity> services, List<WorkplaceReading> readings, List<string> unclassified)
@@ -66,28 +62,46 @@ namespace JobMultiplier.Systems
             string key = m_Classifier.Classify(ServiceTagReader.Read(m_EntityManager, prefab));
             WorkProvider provider;
             int current = ComponentReads.TryGet(m_EntityManager, service, out provider) ? provider.m_MaxWorkers : 0;
-            int cap = CityUtils.GetCityServiceWorkplaceMaxWorkers(service, ref m_PrefabRefs, ref m_InstalledUpgrades, ref m_Deleteds, ref m_Workplaces, ref m_Schools, ref m_Students);
             WorkplaceData data;
+            bool hasData = m_Workplaces.TryGetComponent(prefab, out data);
+            ServiceWorkers owner = hasData ? m_Authored.Of(prefab, data) : new ServiceWorkers(0, 0);
+            List<InstalledService> installed = m_Upgrades.InstalledOf(service);
+            bool hasUpgradeBuffer = m_Lookups.InstalledUpgrades.HasBuffer(service);
+            bool school = m_Schools.HasComponent(prefab);
+            SchoolSeats? seats = school ? SeatsOf(service, prefab) : (SchoolSeats?)null;
+            var installedWorkers = new List<ServiceWorkers>();
+            foreach (InstalledService upgrade in installed)
+            {
+                installedWorkers.Add(upgrade.Authored);
+            }
+            int vanilla = ServiceCapacity.Of(owner, installedWorkers, hasUpgradeBuffer, seats);
             var facts = new WorkplaceFacts
             {
-                GameMax = cap,
+                GameMax = vanilla,
                 Current = current,
-                Data = m_Workplaces.TryGetComponent(prefab, out data) ? data : (WorkplaceData?)null,
-                BuildingLevel = PropertyUtils.GetBuildingLevel(prefab, m_Spawnables)
+                Data = hasData ? data : (WorkplaceData?)null,
+                BuildingLevel = PropertyUtils.GetBuildingLevel(prefab, m_Lookups.Spawnables)
             };
 
             WorkplaceCounts remaining = m_Reader.Read(service, facts);
-            var shares = m_Schools.HasComponent(prefab) ? new List<UpgradeShare>() : m_Upgrades.SharesAwayFrom(service, key);
-            foreach (UpgradeShare share in shares)
+            if (school)
             {
-                WorkplaceSplit split = WorkplaceSplit.Take(remaining, share.Workers);
-                remaining = split.Kept;
-                if (split.Taken.GameMax > 0)
-                {
-                    readings.Add(new WorkplaceReading(share.Key, WorkplaceKind.Service, split.Taken, share.Scope));
-                }
+                remaining.ScaledMax = ScaledSchoolMax(owner, installed, hasUpgradeBuffer, seats.Value, key);
+                readings.Add(new WorkplaceReading(key, WorkplaceKind.Service, remaining));
             }
-            readings.Add(new WorkplaceReading(key, WorkplaceKind.Service, remaining));
+            else
+            {
+                foreach (UpgradeShare share in m_Upgrades.SharesAwayFrom(key, installed))
+                {
+                    WorkplaceSplit split = WorkplaceSplit.Take(remaining, share.Workers);
+                    remaining = split.Kept;
+                    if (split.Taken.GameMax > 0)
+                    {
+                        readings.Add(new WorkplaceReading(share.Key, WorkplaceKind.Service, split.Taken, share.Scope));
+                    }
+                }
+                readings.Add(new WorkplaceReading(key, WorkplaceKind.Service, remaining));
+            }
 
             if (key == JobCatalogue.KeyOf(Category.Services, ServiceRules.OtherName))
             {
@@ -95,8 +109,24 @@ namespace JobMultiplier.Systems
             }
             if (m_Verbose)
             {
-                Mod.Log.Info($"service {m_PrefabName(prefab)} -> {key} current={current} cap={cap} occupied={remaining.Occupied} upgradeShares={shares.Count}");
+                Mod.Log.Info($"service {m_PrefabName(prefab)} -> {key} current={current} cap={vanilla} occupied={remaining.Occupied} upgrades={installed.Count}");
             }
+        }
+
+        int ScaledSchoolMax(ServiceWorkers owner, List<InstalledService> installed, bool hasUpgradeBuffer, SchoolSeats seats, string key)
+        {
+            var scaledUpgrades = new List<ServiceWorkers>();
+            foreach (InstalledService upgrade in installed)
+            {
+                scaledUpgrades.Add(upgrade.Authored.Scaled(ServiceFactors.ForUpgrade(upgrade.Target, m_Factors)));
+            }
+            return ServiceCapacity.Of(owner.Scaled(ServiceFactors.ForBuilding(key, m_Factors)), scaledUpgrades, hasUpgradeBuffer, seats);
+        }
+
+        SchoolSeats SeatsOf(Entity service, Entity prefab)
+        {
+            int students = m_Lookups.Students.TryGetBuffer(service, out DynamicBuffer<Game.Buildings.Student> buffer) ? buffer.Length : 0;
+            return new SchoolSeats(students, m_Schools[prefab].m_StudentCapacity);
         }
     }
 

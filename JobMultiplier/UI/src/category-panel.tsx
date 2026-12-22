@@ -64,12 +64,22 @@ export const CategoryPanel = ({ category, stats, factors }: CategoryPanelProps) 
                 ))}
             </div>
             <div style={c.foot}>
-                <div style={c.status}>{factors?.changed ? "Pending changes. Applying them arrives in a later version." : "No pending changes. Applying changes arrives in a later version."}</div>
+                <div style={c.status}>{statusText(services, factors)}</div>
                 <button style={c.footButton} onClick={() => windowActions.restoreVanilla()}>Restore vanilla</button>
-                <button style={c.applyButton} disabled>Apply</button>
+                <button style={c.applyButton} disabled={!services || !factors?.changed} onClick={() => windowActions.apply()}>Apply</button>
             </div>
         </div>
     );
+};
+
+const statusText = (services: boolean, factors: FactorState | null) => {
+    if (!services) {
+        return "Preview only: industry, commerce and offices are not applied yet.";
+    }
+    if (factors?.changed) {
+        return "Pending service changes. Apply makes them active; they are saved with the city.";
+    }
+    return "No pending service changes.";
 };
 
 const Total = ({ label, value }: { label: string; value: number }) => (

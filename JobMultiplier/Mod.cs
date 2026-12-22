@@ -20,6 +20,8 @@ namespace JobMultiplier
 
         public static FactorTable Factors { get; } = new FactorTable();
 
+        public static AuthoredServices Authored { get; } = new AuthoredServices();
+
         public void OnLoad(UpdateSystem updateSystem)
         {
             Log.Info($"{nameof(OnLoad)} v{Version}");
@@ -28,6 +30,8 @@ namespace JobMultiplier
                 RegisterSetting();
                 updateSystem.UpdateAt<CityClassificationSystem>(SystemUpdatePhase.UIUpdate);
                 updateSystem.UpdateAt<CityStatisticsUISystem>(SystemUpdatePhase.UIUpdate);
+                updateSystem.UpdateAt<FactorPersistenceSystem>(SystemUpdatePhase.UIUpdate);
+                updateSystem.UpdateAt<ServiceMultiplierSystem>(SystemUpdatePhase.UIUpdate);
             }
             catch (System.Exception e)
             {

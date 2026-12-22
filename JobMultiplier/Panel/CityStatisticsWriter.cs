@@ -52,7 +52,8 @@ namespace JobMultiplier.Panel
         public static void WriteFactors(IJsonWriter writer, PendingFactors pending)
         {
             writer.TypeBegin("JobMultiplier.Factors");
-            Flag(writer, "changed", pending.HasChanges);
+            Flag(writer, "changed", pending.HasServiceChanges);
+            Flag(writer, "companies", pending.HasCompanyChanges);
             writer.PropertyName("categories");
             writer.ArrayBegin(System.Enum.GetValues(typeof(Category)).Length);
             foreach (Category category in System.Enum.GetValues(typeof(Category)))

@@ -41,6 +41,7 @@ export interface CategoryFactor {
 
 export interface FactorState {
     changed: boolean;
+    companies: boolean;
     categories: CategoryFactor[];
 }
 
@@ -63,4 +64,5 @@ export const windowActions = {
     setItemFactor: (key: string, factor: number) => trigger(WINDOW_GROUP, "setItemFactor", key, factor),
     clearItemFactor: (key: string) => trigger(WINDOW_GROUP, "clearItemFactor", key),
     restoreVanilla: () => trigger(WINDOW_GROUP, "restoreVanilla"),
+    apply: () => trigger(WINDOW_GROUP, "apply"),
 };

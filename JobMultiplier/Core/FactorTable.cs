@@ -62,28 +62,80 @@ namespace JobMultiplier.Core
             return copy;
         }
 
+        public IEnumerable<KeyValuePair<string, int>> ItemOverrides => m_ItemFactors;
+
         public bool SameAs(FactorTable other)
+        {
+            return SameWhere(other, category => true);
+        }
+
+        public bool SameServicesAs(FactorTable other)
+        {
+            return SameWhere(other, category => category == Category.Services);
+        }
+
+        public bool SameCompaniesAs(FactorTable other)
+        {
+            return SameWhere(other, category => category != Category.Services);
+        }
+
+        public void CopyServicesFrom(FactorTable source)
+        {
+            CopyWhere(source, category => category == Category.Services);
+        }
+
+        bool SameWhere(FactorTable other, Func<Category, bool> include)
         {
             foreach (Category category in Enum.GetValues(typeof(Category)))
             {
-                if (m_CategoryFactors[category] != other.m_CategoryFactors[category])
+                if (include(category) && m_CategoryFactors[category] != other.m_CategoryFactors[category])
                 {
                     return false;
                 }
             }
-            if (m_ItemFactors.Count != other.m_ItemFactors.Count)
+            return SameItems(m_ItemFactors, other.m_ItemFactors, include) && SameItems(other.m_ItemFactors, m_ItemFactors, include);
+        }
+
+        static bool SameItems(Dictionary<string, int> from, Dictionary<string, int> to, Func<Category, bool> include)
+        {
+            foreach (KeyValuePair<string, int> pair in from)
             {
-                return false;
-            }
-            foreach (KeyValuePair<string, int> pair in m_ItemFactors)
-            {
+                if (!include(JobCatalogue.Find(pair.Key).Category))
+                {
+                    continue;
+                }
                 int otherFactor;
-                if (!other.m_ItemFactors.TryGetValue(pair.Key, out otherFactor) || otherFactor != pair.Value)
+                if (!to.TryGetValue(pair.Key, out otherFactor) || otherFactor != pair.Value)
                 {
                     return false;
                 }
             }
             return true;
+        }
+
+        void CopyWhere(FactorTable source, Func<Category, bool> include)
+        {
+            foreach (Category category in Enum.GetValues(typeof(Category)))
+            {
+                if (include(category))
+                {
+                    m_CategoryFactors[category] = source.m_CategoryFactors[category];
+                }
+            }
+            foreach (string key in new List<string>(m_ItemFactors.Keys))
+            {
+                if (include(JobCatalogue.Find(key).Category))
+                {
+                    m_ItemFactors.Remove(key);
+                }
+            }
+            foreach (KeyValuePair<string, int> pair in source.m_ItemFactors)
+            {
+                if (include(JobCatalogue.Find(pair.Key).Category))
+                {
+                    m_ItemFactors[pair.Key] = pair.Value;
+                }
+            }
         }
 
         public void Reset()
@@ -93,6 +145,11 @@ namespace JobMultiplier.Core
             {
                 m_CategoryFactors[category] = FactorRules.Neutral;
             }
+        }
+
+        public void ResetServices()
+        {
+            CopyWhere(new FactorTable(), category => category == Category.Services);
         }
 
         static CatalogueItem RequireItem(string key)

@@ -13,6 +13,10 @@ namespace JobMultiplier.Core
             {
                 return new PreviewFigures(counts.Current, 0);
             }
+            if (reading.Kind == WorkplaceKind.Service && counts.ScaledMax.HasValue)
+            {
+                return new PreviewFigures(counts.ScaledMax.Value, 0);
+            }
             int target = reading.Kind == WorkplaceKind.Company
                 ? WorkerTargets.CompanyTarget(counts.GameMax, factorPercent)
                 : WorkerTargets.ServiceTarget(counts.GameMax, factorPercent);
