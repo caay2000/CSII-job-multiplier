@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4 (2026-12-22)
+- Multiplicador de empresas (industria, comercio, oficinas, extractoras y almacenes): los puestos se fijan a tope del edificio o puestos originales, por el factor. Apply y Restore vanilla actúan al momento.
+- Los puestos originales se guardan en la partida por empresa. Una mudanza reinicia la base al tope del edificio nuevo. Las empresas fijadas con Change Company no se tocan.
+- Los factores de empresas se guardan en la partida (formato 2). Las partidas de 0.1.3 cargan con los factores de servicios.
+- Al subir puestos, las empresas reciben periodo de gracia de eficiencia.
+- Con Realistic Workplaces cargado, el mod no escribe nada.
+
 ## 0.1.3 (2026-12-22)
 - Apply activa los factores de servicios (colegios, servicios y ampliaciones), sobre sus valores originales. Industria, comercio y oficinas solo se previsualizan.
 - Los factores de servicios se guardan en la partida. Restore vanilla vuelve a 100 % y aplica al momento. Al 100 % no se toca nada del juego.
