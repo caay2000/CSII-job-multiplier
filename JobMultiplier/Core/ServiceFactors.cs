@@ -7,6 +7,11 @@ namespace JobMultiplier.Core
             return factors.EffectiveFactor(key);
         }
 
+        public static bool NeedsWrite(int factorPercent, bool wasScaled)
+        {
+            return factorPercent != FactorRules.Neutral || wasScaled;
+        }
+
         public static int ForUpgrade(UpgradeTarget target, FactorTable factors)
         {
             return target.Kind == UpgradeTargetKind.Item

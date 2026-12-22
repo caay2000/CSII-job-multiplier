@@ -59,7 +59,9 @@ namespace JobMultiplier.Systems
         void ScanOne(Entity service, List<WorkplaceReading> readings, List<string> unclassified)
         {
             Entity prefab = m_EntityManager.GetComponentData<PrefabRef>(service).m_Prefab;
-            string key = m_Classifier.Classify(ServiceTagReader.Read(m_EntityManager, prefab));
+            string prefabName = m_PrefabName(prefab);
+            ServiceTags tags = ServiceTagReader.Read(m_EntityManager, prefab, prefabName);
+            string key = m_Classifier.Classify(tags);
             WorkProvider provider;
             int current = ComponentReads.TryGet(m_EntityManager, service, out provider) ? provider.m_MaxWorkers : 0;
             WorkplaceData data;
@@ -105,11 +107,28 @@ namespace JobMultiplier.Systems
 
             if (key == JobCatalogue.KeyOf(Category.Services, ServiceRules.OtherName))
             {
-                unclassified.Add(m_PrefabName(prefab));
+                unclassified.Add(prefabName);
+                if (m_Verbose)
+                {
+                    LogComponents(prefab, prefabName);
+                }
             }
             if (m_Verbose)
             {
-                Mod.Log.Info($"service {m_PrefabName(prefab)} -> {key} current={current} cap={vanilla} occupied={remaining.Occupied} upgrades={installed.Count}");
+                Mod.Log.Info($"service {prefabName} -> {key} current={current} cap={vanilla} occupied={remaining.Occupied} upgrades={installed.Count}");
+            }
+        }
+
+        void LogComponents(Entity prefab, string prefabName)
+        {
+            using (NativeArray<ComponentType> types = m_EntityManager.GetComponentTypes(prefab, Allocator.Temp))
+            {
+                var names = new List<string>();
+                foreach (ComponentType type in types)
+                {
+                    names.Add(type.ToString());
+                }
+                Mod.Log.Info($"unclassified service {prefabName} components: {string.Join(", ", names)}");
             }
         }
 
