@@ -25,7 +25,7 @@ export const c: Record<string, CSSProperties> = {
     header: { position: "relative", display: "flex", justifyContent: "center", alignItems: "center", height: "52rem", flex: "none", borderBottom: LINE },
     title: { fontSize: "20rem", fontWeight: 800, letterSpacing: "1.5rem", textTransform: "uppercase", color: TITLE },
     close: { position: "absolute", right: "10rem", top: "10rem", width: "28rem", height: "28rem", padding: 0, background: "transparent", border: "none" },
-    closeIcon: { width: "100%", height: "100%" },
+    closeIcon: { width: "100%", height: "100%", backgroundColor: TEXT, maskSize: "100% 100%" },
     city: { flex: "none", display: "flex", flexWrap: "wrap", padding: "10rem 16rem", borderBottom: LINE, backgroundColor: BLUE_SOFT },
     cityStat: { display: "flex", flexDirection: "column", width: "19.5%", paddingBottom: "6rem" },
     cityLabel: { fontSize: "11rem", letterSpacing: "1rem", textTransform: "uppercase", color: SECTION },
@@ -69,5 +69,6 @@ export const c: Record<string, CSSProperties> = {
     foot: { flex: "none", display: "flex", flexDirection: "row", alignItems: "center", padding: "10rem 16rem", borderTop: LINE },
     status: { flex: 1, minWidth: 0, color: MUTED, fontSize: "13rem" },
     footButton: { height: "36rem", flex: "none", marginLeft: "10rem", padding: "0 16rem", border: "none", borderRadius: "4rem", background: SOFT, color: TEXT, fontWeight: 700 },
-    applyButton: { height: "36rem", flex: "none", marginLeft: "10rem", padding: "0 16rem", border: "none", borderRadius: "4rem", backgroundImage: GRADIENT, color: TEXT, fontWeight: 700, opacity: 0.45 },
+    applyButton: { height: "36rem", flex: "none", marginLeft: "10rem", padding: "0 16rem", border: "none", borderRadius: "4rem", backgroundImage: GRADIENT, color: TEXT, fontWeight: 700 },
+    applyDisabled: { opacity: 0.45 },
 };
