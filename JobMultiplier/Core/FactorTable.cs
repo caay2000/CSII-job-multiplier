@@ -48,6 +48,20 @@ namespace JobMultiplier.Core
             return m_ItemFactors.TryGetValue(item.Key, out itemFactor) ? itemFactor : m_CategoryFactors[item.Category];
         }
 
+        public FactorTable Copy()
+        {
+            var copy = new FactorTable();
+            foreach (KeyValuePair<Category, int> pair in m_CategoryFactors)
+            {
+                copy.m_CategoryFactors[pair.Key] = pair.Value;
+            }
+            foreach (KeyValuePair<string, int> pair in m_ItemFactors)
+            {
+                copy.m_ItemFactors[pair.Key] = pair.Value;
+            }
+            return copy;
+        }
+
         public void Reset()
         {
             m_ItemFactors.Clear();

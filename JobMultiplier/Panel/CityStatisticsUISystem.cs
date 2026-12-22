@@ -6,7 +6,6 @@ using Game.SceneFlow;
 using Game.UI;
 using JobMultiplier.Core;
 using JobMultiplier.Systems;
-using UnityEngine;
 
 namespace JobMultiplier.Panel
 {
@@ -19,8 +18,10 @@ namespace JobMultiplier.Panel
         ValueBinding<bool> m_Open;
         RawValueBinding m_City;
         RawValueBinding m_Items;
+        RawValueBinding m_Factors;
         CityStatisticsScan m_Scan;
         StatisticsReport m_Report;
+        readonly PendingFactors m_Pending = new PendingFactors();
         float m_NextRefresh;
         float m_NextLog;
         bool m_InGame;
@@ -31,8 +32,13 @@ namespace JobMultiplier.Panel
             m_Scan = new CityStatisticsScan(this);
             AddBinding(m_Open = new ValueBinding<bool>(Group, "open", false));
             AddBinding(new TriggerBinding<bool>(Group, "setOpen", SetOpen));
+            AddBinding(new TriggerBinding<string, double>(Group, "setCategoryFactor", (category, percent) => ChangePending(() => m_Pending.SetCategory(category, percent))));
+            AddBinding(new TriggerBinding<string, double>(Group, "setItemFactor", (key, percent) => ChangePending(() => m_Pending.SetItem(key, percent))));
+            AddBinding(new TriggerBinding<string>(Group, "clearItemFactor", key => ChangePending(() => m_Pending.ClearItem(key))));
+            AddBinding(new TriggerBinding(Group, "restoreVanilla", () => ChangePending(m_Pending.RestoreVanilla)));
             AddBinding(m_City = new RawValueBinding(Group, "city", WriteCity));
             AddBinding(m_Items = new RawValueBinding(Group, "items", WriteItems));
+            AddBinding(m_Factors = new RawValueBinding(Group, "factors", WriteFactors));
         }
 
         protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
@@ -48,6 +54,7 @@ namespace JobMultiplier.Panel
             m_Report = null;
             m_NextRefresh = 0f;
             m_Open.Update(false);
+            m_Pending.Begin(Mod.Factors);
         }
 
         protected override void OnUpdate()
@@ -73,9 +80,10 @@ namespace JobMultiplier.Panel
         {
             CompleteDependency();
             CityScan scan = m_Scan.Run(false);
-            m_Report = StatisticsBuilder.Build(scan.Readings, Mod.Factors, scan.UnemployedTotal, scan.Unemployment);
+            m_Report = StatisticsBuilder.Build(scan.Readings, m_Pending.Table, scan.UnemployedTotal, scan.Unemployment);
             m_City.Update();
             m_Items.Update();
+            m_Factors.Update();
             if (now >= m_NextLog)
             {
                 m_NextLog = now + kLogSeconds;
@@ -85,7 +93,18 @@ namespace JobMultiplier.Panel
 
         void SetOpen(bool open)
         {
+            m_Pending.Begin(Mod.Factors);
             m_Open.Update(open);
+            m_NextRefresh = 0f;
+            if (!open)
+            {
+                m_Report = null;
+            }
+        }
+
+        void ChangePending(Action change)
+        {
+            change();
             m_NextRefresh = 0f;
         }
 
@@ -96,7 +115,12 @@ namespace JobMultiplier.Panel
 
         void WriteItems(IJsonWriter writer)
         {
-            CityStatisticsWriter.WriteItems(writer, m_Report?.Items ?? new ItemTotals());
+            CityStatisticsWriter.WriteItems(writer, m_Report?.Items ?? new ItemTotals(), m_Pending.Table);
+        }
+
+        void WriteFactors(IJsonWriter writer)
+        {
+            CityStatisticsWriter.WriteFactors(writer, m_Pending);
         }
     }
 }

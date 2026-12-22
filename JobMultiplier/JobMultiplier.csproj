@@ -4,8 +4,9 @@
     <LangVersion>9.0</LangVersion>
     <AssemblyName>JobMultiplier</AssemblyName>
     <RootNamespace>JobMultiplier</RootNamespace>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <Nullable>disable</Nullable>
+    <DefaultItemExcludes>$(DefaultItemExcludes);UI/**</DefaultItemExcludes>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <ManagedPath Condition="'$(ManagedPath)' == ''">/mnt/c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II/Cities2_Data/Managed</ManagedPath>
     <LocalModsPath Condition="'$(LocalModsPath)' == ''">/mnt/c/Users/caay2/AppData/LocalLow/Colossal Order/Cities Skylines II/Mods/JobMultiplier</LocalModsPath>
@@ -34,5 +35,7 @@
       <Out Include="$(OutDir)JobMultiplier.dll;$(OutDir)JobMultiplier.pdb" />
     </ItemGroup>
     <Copy SourceFiles="@(Out)" DestinationFolder="$(LocalModsPath)" />
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="UI" Condition="!Exists('UI/node_modules')" />
+    <Exec Command="npx webpack" WorkingDirectory="UI" EnvironmentVariables="ST_OUT=$(LocalModsPath)" />
   </Target>
 </Project>

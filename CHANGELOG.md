@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-22)
+- Ventana del mod en el juego, con el botón de la esquina superior izquierda. Muestra las cifras de ciudad, categorías y elementos de la maqueta, sin aplicar nada todavía.
+- Columnas de tope del juego y puestos actuales; el total de cada categoría; sin columna "Fixed (CC)" en servicios.
+- Vacantes y parados separados con y sin estudios, y vacantes antes y después.
+- Factores por categoría y elemento en pasos de 5 %, con la previsión calculada por el mod. Restore vanilla vuelve todo a 100 %. Apply aparece desactivado. Cerrar la ventana descarta los cambios pendientes.
+
 ## 0.1.1 (2026-12-22)
 - Estadísticas de ciudad y por elemento, calculadas en Core con tests: empleos antes y después, ocupados, ocupados por gente de fuera, vacantes y parados con y sin estudios, tope del juego y puestos fijados por Change Company.
 - Las ampliaciones de servicios se asignan a su elemento con `ServiceUpgrade.m_Buildings`. Si son compartidas entre elementos, usan el factor de la categoría Servicios y se quedan con el edificio donde están instaladas.
