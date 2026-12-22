@@ -50,10 +50,10 @@ Verbose log (Options, Main, General) adds one line per service building, and one
 	</LongDescription>
 	<Thumbnail Value="Properties/Thumbnail.png" />
 	<Tag Value="Code Mod" />
-	<ModVersion Value="0.1.6" />
+	<ModVersion Value="0.1.7" />
 	<GameVersion Value="1.*" />
 	<ChangeLog>
-0.1.6
+0.1.7
 - First public release: job multipliers for industry, commerce, offices and services, with a preview window and Restore vanilla.
 - Change Company is respected. Realistic Workplaces and Households disables all changes.
 	</ChangeLog>

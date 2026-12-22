@@ -17,6 +17,7 @@ const ZERO = { gameMax: 0, current: 0, occupied: 0, outside: 0, multiplied: 0, f
 export const CategoryPanel = ({ category, stats, factors }: CategoryPanelProps) => {
     const services = category.id === "services";
     const factor = categoryFactor(factors, category.id);
+    const canApply = !!factors?.changed && !factors.blocked;
     const totals = category.groups.flatMap((group) => group.items)
         .map((entry) => stats.get(entry.key) ?? { ...EMPTY, key: entry.key, factor })
         .reduce((sum, item) => ({
@@ -66,7 +67,7 @@ export const CategoryPanel = ({ category, stats, factors }: CategoryPanelProps) 
             <div style={c.foot}>
                 <div style={c.status}>{statusText(factors)}</div>
                 <button style={c.footButton} disabled={!!factors?.blocked} onClick={() => windowActions.restoreVanilla()}>Restore vanilla</button>
-                <button style={c.applyButton} disabled={!factors?.changed || !!factors?.blocked} onClick={() => windowActions.apply()}>Apply</button>
+                <button style={canApply ? c.applyButton : { ...c.applyButton, ...c.applyDisabled }} disabled={!canApply} onClick={() => windowActions.apply()}>Apply</button>
             </div>
         </div>
     );
