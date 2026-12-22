@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.6 (2026-12-22)
+- Ficha para publicar: descripción en inglés, miniatura y guía de instalación, uso, límites y desinstalación en el README. Sin cambios de comportamiento en el juego.
+
 ## 0.1.5 (2026-12-22)
 - Las empresas fijadas con Change Company no se tocan y su base pasa a ser el tope del edificio: al quitar el valor fijo ya no se lee el número del jugador.
 - Apply y Restore vanilla actúan al momento también con el juego en pausa.
