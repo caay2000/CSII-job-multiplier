@@ -27,20 +27,19 @@ namespace JobMultiplier.Systems
         bool m_Scheduled;
         int m_Grace;
         int m_MappedPrefabs;
-        int m_Released;
         ComponentType? m_Override;
         EntityQuery m_Framed;
         EntityQuery m_Unframed;
         EntityQuery m_Changed;
         EntityQuery m_Overridden;
         EntityQuery m_Baselines;
-        EntityQuery m_OverriddenBaselines;
         EntityQuery m_CompanyPrefabs;
         EntityQuery m_EfficiencyParameters;
         SimulationSystem m_Simulation;
         NativeParallelHashMap<Entity, int> m_Factors;
         NativeArray<long> m_Stats;
         NativeList<BaselineChange> m_Changes;
+        NativeList<CompanyOutlier> m_Outliers;
 
         public static bool Blocked => ModCompatibility.IsRealisticWorkplacesLoaded();
 
@@ -62,6 +61,7 @@ namespace JobMultiplier.Systems
             m_Factors = new NativeParallelHashMap<Entity, int>(0, Allocator.Persistent);
             m_Stats = new NativeArray<long>(CompanyPinJob.kStatCount, Allocator.Persistent);
             m_Changes = new NativeList<BaselineChange>(Allocator.Persistent);
+            m_Outliers = new NativeList<CompanyOutlier>(Allocator.Persistent);
         }
 
         protected override void OnDestroy()
@@ -70,6 +70,7 @@ namespace JobMultiplier.Systems
             m_Factors.Dispose();
             m_Stats.Dispose();
             m_Changes.Dispose();
+            m_Outliers.Dispose();
             base.OnDestroy();
         }
 
@@ -92,18 +93,17 @@ namespace JobMultiplier.Systems
         protected override void OnUpdate()
         {
             EnsureReady();
+            if (m_Requested)
+            {
+                RunRequest();
+                return;
+            }
             if (m_MapDirty)
             {
                 RebuildMap();
             }
-            bool report = m_Requested;
-            m_Requested = false;
             if (m_Blocked)
             {
-                if (report)
-                {
-                    Mod.Log.Warn("Realistic Workplaces and Households is loaded: Job Multiplier writes nothing to the city");
-                }
                 return;
             }
             if (m_Scheduled)
@@ -112,27 +112,56 @@ namespace JobMultiplier.Systems
                 m_Scheduled = false;
                 ApplyChanges();
             }
-            if (!report && m_Factors.Count() == 0 && m_Baselines.IsEmpty)
+            if (m_Factors.Count() == 0 && m_Baselines.IsEmpty && !HasOverridden())
             {
                 return;
             }
-            ReleaseOverridden();
-            if (report)
-            {
-                var watch = Stopwatch.StartNew();
-                Schedule(true);
-                Dependency.Complete();
-                ApplyChanges();
-                long jobsBefore = m_Stats[CompanyPinJob.kJobsBefore];
-                Schedule(true);
-                Dependency.Complete();
-                ApplyChanges();
-                watch.Stop();
-                LogSummary(jobsBefore, watch.Elapsed.TotalMilliseconds);
-                return;
-            }
-            Schedule(false);
+            DiscardOverridden();
+            Schedule(false, false);
             m_Scheduled = true;
+        }
+
+        public void RunRequest()
+        {
+            EnsureReady();
+            if (!m_Requested)
+            {
+                return;
+            }
+            m_Requested = false;
+            if (m_MapDirty)
+            {
+                RebuildMap();
+            }
+            if (m_Blocked)
+            {
+                Mod.Log.Warn("Realistic Workplaces and Households is loaded: Job Multiplier writes nothing to the city");
+                return;
+            }
+            if (m_Scheduled)
+            {
+                CompleteDependency();
+                m_Scheduled = false;
+                ApplyChanges();
+            }
+            var watch = Stopwatch.StartNew();
+            DiscardOverridden();
+            m_Outliers.Clear();
+            Schedule(true, true);
+            Dependency.Complete();
+            ApplyChanges();
+            LogOutliers();
+            long jobsBefore = m_Stats[CompanyPinJob.kJobsBefore];
+            Schedule(true, false);
+            Dependency.Complete();
+            ApplyChanges();
+            watch.Stop();
+            LogSummary(jobsBefore, watch.Elapsed.TotalMilliseconds);
+        }
+
+        bool HasOverridden()
+        {
+            return m_Override.HasValue && !m_Overridden.IsEmpty;
         }
 
         void EnsureReady()
@@ -150,8 +179,7 @@ namespace JobMultiplier.Systems
             m_EfficiencyParameters = GetEntityQuery(ComponentType.ReadOnly<BuildingEfficiencyParameterData>());
             if (m_Override.HasValue)
             {
-                m_Overridden = GetEntityQuery(ComponentType.ReadOnly<WorkProvider>(), ComponentType.ReadOnly<CompanyData>(), m_Override.Value);
-                m_OverriddenBaselines = GetEntityQuery(ComponentType.ReadOnly<CompanyBaseline>(), m_Override.Value);
+                m_Overridden = GetEntityQuery(ComponentType.ReadOnly<WorkProvider>(), ComponentType.ReadOnly<CompanyData>(), ComponentType.ReadOnly<PropertyRenter>(), m_Override.Value);
             }
             m_Ready = true;
         }
@@ -220,19 +248,42 @@ namespace JobMultiplier.Systems
             m_MapDirty = false;
         }
 
-        void ReleaseOverridden()
+        void DiscardOverridden()
         {
-            m_Released = 0;
-            if (!m_Override.HasValue || m_OverriddenBaselines.IsEmpty)
+            if (!HasOverridden())
             {
                 return;
             }
             CompleteDependency();
-            m_Released = m_OverriddenBaselines.CalculateEntityCount();
-            EntityManager.RemoveComponent<CompanyBaseline>(m_OverriddenBaselines);
+            using NativeArray<Entity> companies = m_Overridden.ToEntityArray(Allocator.Temp);
+            foreach (Entity company in companies)
+            {
+                Entity property = EntityManager.GetComponentData<PropertyRenter>(company).m_Property;
+                bool hasBaseline = EntityManager.HasComponent<CompanyBaseline>(company);
+                CompanyBaseline baseline = hasBaseline ? EntityManager.GetComponentData<CompanyBaseline>(company) : default(CompanyBaseline);
+                var state = new CompanyPinState(hasBaseline, baseline.m_Property == property, baseline.m_Original, baseline.m_Target, 0, 0, FactorRules.Neutral, true);
+                CompanyPinDecision decision = CompanyPinRule.Decide(state);
+                if (!decision.StoreBaseline)
+                {
+                    continue;
+                }
+                if (hasBaseline && baseline.m_Property == property && baseline.m_Original == decision.StoredOriginal && baseline.m_Target == decision.Target)
+                {
+                    continue;
+                }
+                var stored = new CompanyBaseline(property, decision.StoredOriginal, decision.Target);
+                if (hasBaseline)
+                {
+                    EntityManager.SetComponentData(company, stored);
+                }
+                else
+                {
+                    EntityManager.AddComponentData(company, stored);
+                }
+            }
         }
 
-        void Schedule(bool full)
+        void Schedule(bool full, bool collect)
         {
             var zero = new ZeroStatsJob { m_Stats = m_Stats };
             Dependency = Unity.Jobs.IJobExtensions.Schedule(zero, Dependency);
@@ -244,12 +295,12 @@ namespace JobMultiplier.Systems
             {
                 m_Framed.SetSharedComponentFilter(new UpdateFrame { m_Index = CurrentUpdateFrame() });
             }
-            Dependency = CreateJob().Schedule(m_Framed, Dependency);
-            Dependency = CreateJob().Schedule(m_Unframed, Dependency);
+            Dependency = CreateJob(collect).Schedule(m_Framed, Dependency);
+            Dependency = CreateJob(collect).Schedule(m_Unframed, Dependency);
             if (!full)
             {
                 m_Changed.SetChangedVersionFilter(ComponentType.ReadOnly<PropertyRenter>());
-                Dependency = CreateJob().Schedule(m_Changed, Dependency);
+                Dependency = CreateJob(collect).Schedule(m_Changed, Dependency);
             }
         }
 
@@ -258,7 +309,7 @@ namespace JobMultiplier.Systems
             return SimulationUtils.GetUpdateFrame(m_Simulation.frameIndex, IndustrialAISystem.kUpdatesPerDay, 16);
         }
 
-        CompanyPinJob CreateJob()
+        CompanyPinJob CreateJob(bool collect)
         {
             return new CompanyPinJob
             {
@@ -281,6 +332,8 @@ namespace JobMultiplier.Systems
                 m_Lots = GetComponentLookup<Game.Areas.Lot>(true),
                 m_Geometries = GetComponentLookup<Geometry>(true),
                 m_Changes = m_Changes,
+                m_Outliers = m_Outliers,
+                m_CollectOutliers = collect,
                 m_Stats = m_Stats,
                 m_GracePeriod = (short)m_Grace
             };
@@ -315,14 +368,29 @@ namespace JobMultiplier.Systems
         {
             CompleteDependency();
             m_Changes.Clear();
+            m_Outliers.Clear();
             m_Scheduled = false;
+        }
+
+        void LogOutliers()
+        {
+            if (Mod.Setting == null || !Mod.Setting.VerboseLog)
+            {
+                return;
+            }
+            for (int i = 0; i < m_Outliers.Length; i++)
+            {
+                CompanyOutlier outlier = m_Outliers[i];
+                string item = CompanyPrefabKeys.KeyOf(EntityManager, outlier.Prefab) ?? "unclassified";
+                Mod.Log.Info($"Company above max before pinning: item {item}, current {outlier.Current}, cap {outlier.Cap}, level {outlier.Level}");
+            }
         }
 
         void LogSummary(long jobsBefore, double passMilliseconds)
         {
-            int overridden = m_Override.HasValue ? m_Overridden.CalculateEntityCount() : 0;
+            int fixedByChangeCompany = m_Override.HasValue ? m_Overridden.CalculateEntityCount() : 0;
             long scanned = m_Stats[CompanyPinJob.kScanned];
-            Mod.Log.Info($"Company multiplier applied: companies {scanned + overridden}, scanned {scanned}, pinned {m_Stats[CompanyPinJob.kPinned]}, restored {m_Stats[CompanyPinJob.kRestored]}, overridden by Change Company {overridden} (released {m_Released}), total jobs before {jobsBefore}, after {m_Stats[CompanyPinJob.kJobsAfter]}, prefabs with a factor {m_MappedPrefabs}, pass {passMilliseconds:F2} ms");
+            Mod.Log.Info($"Company multiplier applied: companies {scanned + fixedByChangeCompany}, scanned {scanned}, pinned {m_Stats[CompanyPinJob.kPinned]}, restored {m_Stats[CompanyPinJob.kRestored]}, fixed by Change Company {fixedByChangeCompany}, above max before pinning {m_Outliers.Length}, total jobs before {jobsBefore}, after {m_Stats[CompanyPinJob.kJobsAfter]}, prefabs with a factor {m_MappedPrefabs}, pass {passMilliseconds:F2} ms");
         }
     }
 }

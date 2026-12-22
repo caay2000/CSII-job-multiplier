@@ -77,7 +77,7 @@ const statusText = (factors: FactorState | null) => {
         return "Disabled: Realistic Workplaces and Households is loaded. Job Multiplier changes nothing in this city.";
     }
     if (factors?.changed) {
-        return "Pending changes. Apply takes effect on the next simulation tick: unpause the game if it is paused.";
+        return "Pending changes. Apply and Restore vanilla take effect at once, also while the game is paused.";
     }
     return "No pending changes.";
 };
