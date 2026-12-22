@@ -15,6 +15,28 @@ namespace JobMultiplier.Tests
         }
 
         [Fact]
+        public void NewJobsAfterAFactorCountAsUneducatedVacancies()
+        {
+            var city = new CityTotals();
+            var reading = ClassificationReportTests.Company("industry.Food", 30, 10, 10, 0);
+            city.Add(reading, new PreviewFigures(20, 0));
+            Assert.Equal(10, city.VacanciesAfter);
+            Assert.Equal(10, city.VacanciesUneducatedAfter);
+            Assert.Equal(0, city.VacanciesEducatedAfter);
+        }
+
+        [Fact]
+        public void ExtraSlotsAreTheOnlyUneducatedOnesAddedAfterAFactor()
+        {
+            var city = new CityTotals();
+            var reading = ClassificationReportTests.Company("industry.Food", 30, 10, 4, 0);
+            city.Add(reading, new PreviewFigures(12, 0));
+            Assert.Equal(8, city.VacanciesAfter);
+            Assert.Equal(2, city.VacanciesUneducatedAfter);
+            Assert.Equal(6, city.VacanciesEducatedAfter);
+        }
+
+        [Fact]
         public void UnemploymentSplitIsTakenFromTheTally()
         {
             var tally = new UnemploymentTally();
