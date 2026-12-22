@@ -14,7 +14,8 @@ investigación en `docs/technical-notes.md`, pruebas manuales en `docs/in-game-c
 
 ## Estado y pendiente
 
-- 0.1.7 desplegada. Ningún punto de la checklist probado en partida.
+- 0.1.7 desplegada y vista funcionando en partida (capturas en `docs/screenshots/`: empleos arriba y paro abajo).
+  La checklist sigue sin pasarse punto por punto.
 - Probar la checklist sobre una copia de la partida y leer `Logs/JobMultiplier.log`.
 - Errores conocidos de la checklist: la sección 4 dice "overridden by" y el log "fixed by";
   tras subida de nivel se espera `max(tope, originales) × factor`.

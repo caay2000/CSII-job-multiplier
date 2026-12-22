@@ -5,6 +5,25 @@ Design: `docs/feature/` (spec). Research history: `docs/technical-notes.md`. Man
 
 Early version (0.1.7). It has not yet been tested much in game. Make a copy of your save before you use it.
 
+## Screenshots
+
+The window: industry at 100 % and with a pending change to 120 %.
+
+![Industry at 100 %](docs/screenshots/window-industry-100.png)
+![Industry at 120 %](docs/screenshots/window-industry-120.png)
+
+Custom factors per item in offices, and city services.
+
+![Custom office factors](docs/screenshots/window-offices-custom.png)
+![City services](docs/screenshots/window-services.png)
+
+The game's own city statistics around a change: jobs, workers, unemployed and company wealth.
+
+![Jobs](docs/screenshots/stats-jobs.png)
+![Workers](docs/screenshots/stats-workers.png)
+![Unemployed](docs/screenshots/stats-unemployed.png)
+![Company wealth](docs/screenshots/stats-wealth.png)
+
 ## Features
 
 - Multipliers from 25 % to 500 %, in steps of 5 %, for four categories: industry, commerce, offices and services.
@@ -80,3 +99,7 @@ Send this file with any bug report.
 ## Changes
 
 See `CHANGELOG.md`.
+
+## License
+
+MIT License.
