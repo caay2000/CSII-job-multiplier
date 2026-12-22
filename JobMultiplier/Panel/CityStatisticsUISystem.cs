@@ -36,7 +36,7 @@ namespace JobMultiplier.Panel
             AddBinding(new TriggerBinding<string, double>(Group, "setItemFactor", (key, percent) => ChangePending(() => m_Pending.SetItem(key, percent))));
             AddBinding(new TriggerBinding<string>(Group, "clearItemFactor", key => ChangePending(() => m_Pending.ClearItem(key))));
             AddBinding(new TriggerBinding(Group, "restoreVanilla", RestoreVanilla));
-            AddBinding(new TriggerBinding(Group, "apply", ApplyServices));
+            AddBinding(new TriggerBinding(Group, "apply", ApplyPending));
             AddBinding(m_City = new RawValueBinding(Group, "city", WriteCity));
             AddBinding(m_Items = new RawValueBinding(Group, "items", WriteItems));
             AddBinding(m_Factors = new RawValueBinding(Group, "factors", WriteFactors));
@@ -109,15 +109,15 @@ namespace JobMultiplier.Panel
             m_NextRefresh = 0f;
         }
 
-        void ApplyServices()
+        void ApplyPending()
         {
-            if (!m_Pending.HasServiceChanges || ServiceMultiplierSystem.Blocked)
+            if (!m_Pending.HasChanges || ServiceMultiplierSystem.Blocked)
             {
                 return;
             }
-            Mod.Factors.CopyServicesFrom(m_Pending.Table);
+            Mod.Factors.CopyFrom(m_Pending.Table);
             m_Pending.Committed(Mod.Factors);
-            World.GetOrCreateSystemManaged<ServiceMultiplierSystem>().Request();
+            FactorApplier.RequestAll(World);
             m_NextRefresh = 0f;
         }
 
@@ -129,7 +129,7 @@ namespace JobMultiplier.Panel
             }
             Mod.Factors.Reset();
             m_Pending.Begin(Mod.Factors);
-            World.GetOrCreateSystemManaged<ServiceMultiplierSystem>().Request();
+            FactorApplier.RequestAll(World);
             m_NextRefresh = 0f;
         }
 

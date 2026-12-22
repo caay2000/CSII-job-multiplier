@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Colossal.Serialization.Entities;
 using Game;
@@ -9,7 +10,8 @@ namespace JobMultiplier.Systems
     [FormerlySerializedAs("JobMultiplier.Systems.FactorPersistenceSystem, JobMultiplier")]
     public partial class FactorPersistenceSystem : GameSystemBase, IDefaultSerializable
     {
-        public const int kVersion = 1;
+        public const int kVersion = 2;
+        const int kLegacyServicesVersion = 1;
 
         public void SetDefaults(Context context)
         {
@@ -20,7 +22,12 @@ namespace JobMultiplier.Systems
         {
             FactorSnapshot snapshot = FactorSnapshot.Of(Mod.Factors);
             writer.Write(kVersion);
-            writer.Write(snapshot.ServicesCategory);
+            Category[] categories = (Category[])Enum.GetValues(typeof(Category));
+            writer.Write(categories.Length);
+            foreach (Category category in categories)
+            {
+                writer.Write(snapshot.CategoryFactor(category));
+            }
             writer.Write(snapshot.Items.Count);
             foreach (ItemFactor item in snapshot.Items)
             {
@@ -38,6 +45,35 @@ namespace JobMultiplier.Systems
                 Replace(FactorSnapshot.Neutral());
                 return;
             }
+            if (version == kLegacyServicesVersion)
+            {
+                Replace(ReadLegacyServices(reader));
+                return;
+            }
+            reader.Read(out int categoryCount);
+            var categories = new Dictionary<Category, int>();
+            Category[] values = (Category[])Enum.GetValues(typeof(Category));
+            for (int i = 0; i < categoryCount; i++)
+            {
+                reader.Read(out int factor);
+                if (i < values.Length)
+                {
+                    categories[values[i]] = factor;
+                }
+            }
+            reader.Read(out int count);
+            var items = new List<ItemFactor>();
+            for (int i = 0; i < count; i++)
+            {
+                reader.Read(out string key);
+                reader.Read(out int factor);
+                items.Add(new ItemFactor(key, factor));
+            }
+            Replace(new FactorSnapshot(categories, items));
+        }
+
+        static FactorSnapshot ReadLegacyServices<TReader>(TReader reader) where TReader : IReader
+        {
             reader.Read(out int servicesCategory);
             reader.Read(out int count);
             var items = new List<ItemFactor>();
@@ -47,7 +83,7 @@ namespace JobMultiplier.Systems
                 reader.Read(out int factor);
                 items.Add(new ItemFactor(key, factor));
             }
-            Replace(new FactorSnapshot(servicesCategory, items));
+            return FactorSnapshot.ServicesOnly(servicesCategory, items);
         }
 
         protected override void OnUpdate()
@@ -57,8 +93,8 @@ namespace JobMultiplier.Systems
         void Replace(FactorSnapshot snapshot)
         {
             Mod.Factors.Reset();
-            Mod.Factors.CopyServicesFrom(snapshot.ToTable());
-            World.GetOrCreateSystemManaged<ServiceMultiplierSystem>().Request();
+            Mod.Factors.CopyFrom(snapshot.ToTable());
+            FactorApplier.RequestAll(World);
         }
     }
 }

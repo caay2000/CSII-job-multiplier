@@ -2,6 +2,7 @@ using Colossal.IO.AssetDatabase;
 using Colossal.Logging;
 using Game;
 using Game.Modding;
+using Game.Simulation;
 using Game.Prefabs;
 using Game.SceneFlow;
 using JobMultiplier.Core;
@@ -33,6 +34,7 @@ namespace JobMultiplier
                 updateSystem.UpdateAt<CityStatisticsUISystem>(SystemUpdatePhase.UIUpdate);
                 updateSystem.UpdateAt<FactorPersistenceSystem>(SystemUpdatePhase.UIUpdate);
                 updateSystem.UpdateAt<ServiceMultiplierSystem>(SystemUpdatePhase.UIUpdate);
+                updateSystem.UpdateAfter<CompanyMultiplierSystem, IndustrialAISystem>(SystemUpdatePhase.GameSimulation);
             }
             catch (System.Exception e)
             {

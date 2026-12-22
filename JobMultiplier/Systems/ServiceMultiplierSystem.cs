@@ -109,12 +109,7 @@ namespace JobMultiplier.Systems
 
         short GracePeriod()
         {
-            BuildingEfficiencyParametersPrefab parameters;
-            if (!World.GetOrCreateSystemManaged<PrefabSystem>().TryGetSingletonPrefab(m_EfficiencyParameters, out parameters))
-            {
-                return 0;
-            }
-            return parameters.m_ServiceBuildingEfficiencyGracePeriod;
+            return EfficiencyGrace.Read(World, m_EfficiencyParameters);
         }
     }
 }
