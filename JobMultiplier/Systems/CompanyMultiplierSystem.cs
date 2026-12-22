@@ -33,6 +33,7 @@ namespace JobMultiplier.Systems
         EntityQuery m_Changed;
         EntityQuery m_Overridden;
         EntityQuery m_Baselines;
+        EntityQuery m_OverriddenBaselines;
         EntityQuery m_CompanyPrefabs;
         EntityQuery m_EfficiencyParameters;
         SimulationSystem m_Simulation;
@@ -112,11 +113,11 @@ namespace JobMultiplier.Systems
                 m_Scheduled = false;
                 ApplyChanges();
             }
-            if (m_Factors.Count() == 0 && m_Baselines.IsEmpty && !HasOverridden())
+            if (m_Factors.Count() == 0 && m_Baselines.IsEmpty)
             {
                 return;
             }
-            DiscardOverridden();
+            ReleaseOverridden();
             Schedule(false, false);
             m_Scheduled = true;
         }
@@ -129,6 +130,8 @@ namespace JobMultiplier.Systems
                 return;
             }
             m_Requested = false;
+            CompleteDependency();
+            EntityManager.CompleteAllTrackedJobs();
             if (m_MapDirty)
             {
                 RebuildMap();
@@ -145,7 +148,7 @@ namespace JobMultiplier.Systems
                 ApplyChanges();
             }
             var watch = Stopwatch.StartNew();
-            DiscardOverridden();
+            ReleaseOverridden();
             m_Outliers.Clear();
             Schedule(true, true);
             Dependency.Complete();
@@ -157,11 +160,6 @@ namespace JobMultiplier.Systems
             ApplyChanges();
             watch.Stop();
             LogSummary(jobsBefore, watch.Elapsed.TotalMilliseconds);
-        }
-
-        bool HasOverridden()
-        {
-            return m_Override.HasValue && !m_Overridden.IsEmpty;
         }
 
         void EnsureReady()
@@ -179,7 +177,8 @@ namespace JobMultiplier.Systems
             m_EfficiencyParameters = GetEntityQuery(ComponentType.ReadOnly<BuildingEfficiencyParameterData>());
             if (m_Override.HasValue)
             {
-                m_Overridden = GetEntityQuery(ComponentType.ReadOnly<WorkProvider>(), ComponentType.ReadOnly<CompanyData>(), ComponentType.ReadOnly<PropertyRenter>(), m_Override.Value);
+                m_Overridden = GetEntityQuery(ComponentType.ReadOnly<WorkProvider>(), ComponentType.ReadOnly<CompanyData>(), m_Override.Value);
+                m_OverriddenBaselines = GetEntityQuery(ComponentType.ReadOnly<CompanyBaseline>(), m_Override.Value);
             }
             m_Ready = true;
         }
@@ -248,39 +247,14 @@ namespace JobMultiplier.Systems
             m_MapDirty = false;
         }
 
-        void DiscardOverridden()
+        void ReleaseOverridden()
         {
-            if (!HasOverridden())
+            if (!m_Override.HasValue || m_OverriddenBaselines.IsEmpty)
             {
                 return;
             }
             CompleteDependency();
-            using NativeArray<Entity> companies = m_Overridden.ToEntityArray(Allocator.Temp);
-            foreach (Entity company in companies)
-            {
-                Entity property = EntityManager.GetComponentData<PropertyRenter>(company).m_Property;
-                bool hasBaseline = EntityManager.HasComponent<CompanyBaseline>(company);
-                CompanyBaseline baseline = hasBaseline ? EntityManager.GetComponentData<CompanyBaseline>(company) : default(CompanyBaseline);
-                var state = new CompanyPinState(hasBaseline, baseline.m_Property == property, baseline.m_Original, baseline.m_Target, 0, 0, FactorRules.Neutral, true);
-                CompanyPinDecision decision = CompanyPinRule.Decide(state);
-                if (!decision.StoreBaseline)
-                {
-                    continue;
-                }
-                if (hasBaseline && baseline.m_Property == property && baseline.m_Original == decision.StoredOriginal && baseline.m_Target == decision.Target)
-                {
-                    continue;
-                }
-                var stored = new CompanyBaseline(property, decision.StoredOriginal, decision.Target);
-                if (hasBaseline)
-                {
-                    EntityManager.SetComponentData(company, stored);
-                }
-                else
-                {
-                    EntityManager.AddComponentData(company, stored);
-                }
-            }
+            EntityManager.RemoveComponent<CompanyBaseline>(m_OverriddenBaselines);
         }
 
         void Schedule(bool full, bool collect)
