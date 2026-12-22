@@ -39,6 +39,7 @@ namespace JobMultiplier.Tests
         public void ItemFactorOverridesCategoryForServices()
         {
             var factors = new FactorTable();
+            factors.SetCategoryFactor(Category.Services, 200);
             factors.SetItemFactor("services.Other", 50);
             var report = StatisticsBuilder.Build(new[] { Service("services.Other", 9, 9, 3) }, factors, 0, new UnemploymentTally());
             Assert.Equal(5, report.Items.Get("services.Other").Total);
@@ -59,15 +60,26 @@ namespace JobMultiplier.Tests
         }
 
         [Fact]
-        public void CityVacanciesSplitByEducationAndAfterIsJobsMinusOccupied()
+        public void VacanciesAreJobsMinusOccupiedPerBuildingAndSplitByEducation()
         {
-            var first = new WorkplaceReading("industry.Food", WorkplaceKind.Company, new WorkplaceCounts { Buildings = 1, GameMax = 30, Current = 30, Occupied = 20, FreeUneducated = 6, FreeEducated = 4 });
-            var second = new WorkplaceReading("services.Other", WorkplaceKind.Service, new WorkplaceCounts { Buildings = 1, GameMax = 10, Current = 10, Occupied = 3, FreeUneducated = 1, FreeEducated = 2 });
+            var first = new WorkplaceReading("industry.Food", WorkplaceKind.Company, new WorkplaceCounts { Buildings = 1, GameMax = 30, Current = 30, Occupied = 20, FreeUneducated = 6 });
+            var second = new WorkplaceReading("services.Other", WorkplaceKind.Service, new WorkplaceCounts { Buildings = 1, GameMax = 10, Current = 10, Occupied = 3, FreeUneducated = 1 });
             var report = StatisticsBuilder.Build(new[] { first, second }, new FactorTable(), 0, new UnemploymentTally());
+            Assert.Equal(17, report.City.VacanciesBefore);
             Assert.Equal(7, report.City.VacanciesUneducated);
-            Assert.Equal(6, report.City.VacanciesEducated);
-            Assert.Equal(13, report.City.VacanciesBefore);
+            Assert.Equal(10, report.City.VacanciesEducated);
             Assert.Equal(17, report.City.VacanciesAfter);
+        }
+
+        [Fact]
+        public void ServicesCategoryScopeUsesTheCategoryFactor()
+        {
+            var factors = new FactorTable();
+            factors.SetCategoryFactor(Category.Services, 200);
+            factors.SetItemFactor("services.Other", 50);
+            var shared = new WorkplaceReading("services.Other", WorkplaceKind.Service, new WorkplaceCounts { Buildings = 0, GameMax = 10, Current = 10 }, FactorScope.ServicesCategory);
+            var report = StatisticsBuilder.Build(new[] { shared }, factors, 0, new UnemploymentTally());
+            Assert.Equal(20, report.Items.Get("services.Other").Total);
         }
 
         [Fact]

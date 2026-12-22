@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics;
 using Game.Buildings;
 using Game.Common;
 using Game.Companies;
@@ -17,7 +18,7 @@ namespace JobMultiplier.Systems
         readonly EntityQuery m_StorageCompanies;
         readonly EntityQuery m_Services;
         readonly UnemploymentScanner m_Unemployment;
-        readonly ComponentType? m_WorkplacesOverride;
+        ComponentType? m_WorkplacesOverride;
 
         public CityStatisticsScan(SystemBase system)
         {
@@ -26,7 +27,6 @@ namespace JobMultiplier.Systems
             m_StorageCompanies = Query(system.EntityManager, new[] { ComponentType.ReadOnly<Game.Companies.StorageCompany>(), ComponentType.ReadOnly<WorkProvider>(), ComponentType.ReadOnly<PrefabRef>(), ComponentType.ReadOnly<PropertyRenter>() });
             m_Services = Query(system.EntityManager, new[] { ComponentType.ReadOnly<Game.City.CityServiceUpkeep>(), ComponentType.ReadOnly<PrefabRef>() });
             m_Unemployment = new UnemploymentScanner(system);
-            m_WorkplacesOverride = ChangeCompatibility.FindWorkplacesOverride();
         }
 
         static EntityQuery Query(EntityManager entities, ComponentType[] all)
@@ -38,16 +38,22 @@ namespace JobMultiplier.Systems
             });
         }
 
-        public CityScan Run()
+        public CityScan Run(bool verbose)
         {
+            Stopwatch clock = Stopwatch.StartNew();
+            if (!m_WorkplacesOverride.HasValue)
+            {
+                m_WorkplacesOverride = ChangeCompatibility.FindWorkplacesOverride();
+            }
             var readings = new List<WorkplaceReading>();
             var unclassifiedCompanies = new List<string>();
             var unclassifiedServices = new List<string>();
             int skipped = ScanCompanies(readings, unclassifiedCompanies);
-            skipped += ScanServices(readings, unclassifiedServices);
+            skipped += ScanServices(readings, unclassifiedServices, verbose);
             UnemploymentTally unemployment = m_Unemployment.Scan();
             int unemployed = m_System.World.GetOrCreateSystemManaged<CountHouseholdDataSystem>().GetHouseholdCountData().Unemployed();
-            return new CityScan(readings, unclassifiedCompanies, unclassifiedServices, skipped, unemployment, unemployed);
+            clock.Stop();
+            return new CityScan(readings, unclassifiedCompanies, unclassifiedServices, skipped, unemployment, unemployed, clock.Elapsed.TotalMilliseconds);
         }
 
         int ScanCompanies(List<WorkplaceReading> readings, List<string> unclassified)
@@ -55,15 +61,14 @@ namespace JobMultiplier.Systems
             EntityManager entities = m_System.EntityManager;
             var reader = new WorkplaceReader(
                 m_System.GetBufferLookup<Employee>(true),
-                m_System.GetComponentLookup<Game.Citizens.Citizen>(true),
-                m_System.GetComponentLookup<FreeWorkplaces>(true));
+                m_System.GetComponentLookup<Game.Citizens.Citizen>(true));
             var capacity = new CompanyCapacity(
                 entities,
                 m_System.GetComponentLookup<Game.Areas.Lot>(true),
                 m_System.GetBufferLookup<Game.Areas.SubArea>(true),
                 m_System.GetBufferLookup<InstalledUpgrade>(true),
                 m_System.GetComponentLookup<Game.Areas.Geometry>(true));
-            var scanner = new CompanyScanner(entities, capacity, reader, m_WorkplacesOverride);
+            var scanner = new CompanyScanner(entities, capacity, reader, m_WorkplacesOverride, m_System.GetComponentLookup<SpawnableBuildingData>(true));
             int skipped;
             using (NativeArray<Entity> processing = m_ProcessingCompanies.ToEntityArray(Allocator.Temp))
             {
@@ -76,7 +81,7 @@ namespace JobMultiplier.Systems
             return skipped;
         }
 
-        int ScanServices(List<WorkplaceReading> readings, List<string> unclassified)
+        int ScanServices(List<WorkplaceReading> readings, List<string> unclassified, bool verbose)
         {
             EntityManager entities = m_System.EntityManager;
             var lookups = new ServiceLookups(
@@ -85,15 +90,15 @@ namespace JobMultiplier.Systems
                 m_System.GetComponentLookup<Deleted>(true),
                 m_System.GetComponentLookup<WorkplaceData>(true),
                 m_System.GetComponentLookup<SchoolData>(true),
-                m_System.GetBufferLookup<Game.Buildings.Student>(true));
+                m_System.GetBufferLookup<Game.Buildings.Student>(true),
+                m_System.GetComponentLookup<SpawnableBuildingData>(true));
             var reader = new WorkplaceReader(
                 m_System.GetBufferLookup<Employee>(true),
-                m_System.GetComponentLookup<Game.Citizens.Citizen>(true),
-                m_System.GetComponentLookup<FreeWorkplaces>(true));
+                m_System.GetComponentLookup<Game.Citizens.Citizen>(true));
             PrefabSystem prefabs = m_System.World.GetOrCreateSystemManaged<PrefabSystem>();
             var classifier = new Core.ServiceClassifier(Core.ServiceRules.Ordered);
             var upgrades = new UpgradeSplitter(entities, prefabs, classifier, lookups);
-            var scanner = new ServiceScanner(entities, prefabs.GetPrefabName, Mod.Setting != null && Mod.Setting.VerboseLog, lookups, reader, upgrades);
+            var scanner = new ServiceScanner(entities, prefabs.GetPrefabName, verbose, lookups, reader, upgrades);
             using (NativeArray<Entity> services = m_Services.ToEntityArray(Allocator.Temp))
             {
                 return scanner.Scan(services, readings, unclassified);

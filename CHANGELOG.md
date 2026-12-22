@@ -2,7 +2,7 @@
 
 ## 0.1.1 (2026-12-22)
 - Estadísticas de ciudad y por elemento, calculadas en Core con tests: empleos antes y después, ocupados, ocupados por gente de fuera, vacantes y parados con y sin estudios, tope del juego y puestos fijados por Change Company.
-- Las ampliaciones de servicios se asignan a su elemento con `ServiceUpgrade.m_Buildings`; si son compartidas entre elementos se quedan con el edificio donde están instaladas.
+- Las ampliaciones de servicios se asignan a su elemento con `ServiceUpgrade.m_Buildings`. Si son compartidas entre elementos, usan el factor de la categoría Servicios y se quedan con el edificio donde están instaladas.
 - Ventana de estadísticas sin interfaz todavía: solo calcula mientras está abierta y refresca cada 3 segundos.
 - El log al cargar la partida incluye las cifras de ciudad y las columnas nuevas por elemento. No modifica nada en la partida.
 

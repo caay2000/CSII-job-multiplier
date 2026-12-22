@@ -14,7 +14,11 @@ namespace JobMultiplier.Systems
         public UnemploymentScanner(SystemBase system)
         {
             m_System = system;
-            m_Citizens = system.EntityManager.CreateEntityQuery(new EntityQueryDesc { All = new[] { ComponentType.ReadOnly<Citizen>() } });
+            m_Citizens = system.EntityManager.CreateEntityQuery(new EntityQueryDesc
+            {
+                All = new[] { ComponentType.ReadOnly<Citizen>(), ComponentType.ReadOnly<Game.Citizens.HouseholdMember>() },
+                None = new[] { ComponentType.ReadOnly<Game.Common.Deleted>(), ComponentType.ReadOnly<Game.Tools.Temp>() }
+            });
         }
 
         public UnemploymentTally Scan()

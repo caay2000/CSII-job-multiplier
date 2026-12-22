@@ -8,7 +8,6 @@ namespace JobMultiplier.Core
         public int Occupied;
         public int Outside;
         public int FreeUneducated;
-        public int FreeEducated;
         public bool IsFixed;
     }
 }
