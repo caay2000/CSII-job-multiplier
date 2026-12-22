@@ -1,0 +1,54 @@
+<Publish>
+	<DisplayName Value="Job Multiplier" />
+	<ShortDescription Value="Multiply city jobs per category and item (industry, commerce, offices, services), with a preview window." />
+	<LongDescription>
+**What it does**
+Job Multiplier multiplies the jobs in your city by a percentage you choose, separately for each category and each item:
+- Industry: factories, raw-material extractors and warehouses.
+- Commerce: the shops that sell each resource.
+- Offices: Software, Telecom, Financial and Media.
+- Services: schools by level, healthcare, police, fire, utilities, transport, parks and more.
+
+Every item starts at 100 %, which is the game's own number. An item without its own value follows its category. Values go from 25 % to 500 % in steps of 5 %.
+
+**Window**
+- Open it with the button in the top-left corner (industry icon).
+- The city section shows jobs before and after, occupied jobs, vacancies and unemployed, with and without education.
+- Each category and item shows the game's maximum, the current workers, and the result of your factor.
+- Changes stay pending until you press **Apply**. Closing the window discards pending changes.
+- **Restore vanilla** sets everything back to 100 % at once.
+- Apply and Restore vanilla take effect right away, also while the game is paused.
+
+**Companies and services**
+- Companies: the number of jobs is the larger of the building's job capacity and the company's original number of jobs, multiplied by your factor. The original numbers are stored in your save.
+- Services: schools, healthcare and the other services use their original number of jobs multiplied by your factor.
+- When jobs go up, the building gets a short efficiency grace period, as the game gives to new buildings.
+- Factors and original numbers are stored in the save. Each save keeps its own factors.
+
+**Compatibility**
+- Change Company: companies whose job number you set with Change Company are not changed.
+- Realistic Workplaces and Households: when it is loaded, Job Multiplier writes nothing and Apply is disabled.
+
+**Before you uninstall**
+1. Open the window and press **Restore vanilla**.
+2. Save the game.
+3. Then remove the mod.
+
+If you skip these steps, services and companies can stay multiplied after the mod is gone.
+
+**Early version**
+This is an early version and it has not yet been tested much in game. Make a copy of your save before you use it. If something goes wrong, send the file Logs/JobMultiplier.log with your report.
+
+Verbose log (Options, Main, General) adds one line per service building to the log when a city loads.
+	</LongDescription>
+	<Thumbnail Value="Properties/Thumbnail.png" />
+	<Tag Value="Code Mod" />
+	<ModVersion Value="0.1.6" />
+	<GameVersion Value="1.*" />
+	<ChangeLog>
+0.1.6
+- First public release: job multipliers for industry, commerce, offices and services, with a preview window and Restore vanilla.
+- Change Company is respected. Realistic Workplaces and Households disables all changes.
+	</ChangeLog>
+	<AccessLevel Value="Private" />
+</Publish>
