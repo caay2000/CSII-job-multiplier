@@ -71,6 +71,7 @@ namespace JobMultiplier.Systems
 
         void Classify()
         {
+            CompleteDependency();
             if (ModCompatibility.IsRealisticWorkplacesLoaded())
             {
                 Mod.Log.Warn("Realistic Workplaces and Households is loaded: Job Multiplier does not support it. This classification only reads the city.");
@@ -80,8 +81,12 @@ namespace JobMultiplier.Systems
             var unclassifiedCompanies = new List<string>();
             var unclassifiedServices = new List<string>();
 
-            ScanCompanies(totals, unclassifiedCompanies);
-            ScanServices(totals, unclassifiedServices);
+            int skipped = ScanCompanies(totals, unclassifiedCompanies);
+            skipped += ScanServices(totals, unclassifiedServices);
+            if (skipped > 0)
+            {
+                Mod.Log.Warn($"{skipped} buildings could not be read and are missing from the totals");
+            }
 
             Mod.Log.Info("City classification (read-only), one line per catalogue item:");
             foreach (string line in ClassificationReport.Lines(totals, unclassifiedCompanies, unclassifiedServices))
@@ -90,7 +95,7 @@ namespace JobMultiplier.Systems
             }
         }
 
-        void ScanCompanies(ClassificationTotals totals, List<string> unclassified)
+        int ScanCompanies(ClassificationTotals totals, List<string> unclassified)
         {
             var capacity = new CompanyCapacity(
                 EntityManager,
@@ -99,17 +104,19 @@ namespace JobMultiplier.Systems
                 GetBufferLookup<InstalledUpgrade>(true),
                 GetComponentLookup<Game.Areas.Geometry>(true));
             var scanner = new CompanyScanner(EntityManager, capacity);
+            int skipped;
             using (NativeArray<Entity> processing = m_ProcessingCompanyQuery.ToEntityArray(Allocator.Temp))
             {
-                scanner.Scan(processing, totals, unclassified);
+                skipped = scanner.Scan(processing, totals, unclassified);
             }
             using (NativeArray<Entity> storage = m_StorageCompanyQuery.ToEntityArray(Allocator.Temp))
             {
-                scanner.Scan(storage, totals, unclassified);
+                skipped += scanner.Scan(storage, totals, unclassified);
             }
+            return skipped;
         }
 
-        void ScanServices(ClassificationTotals totals, List<string> unclassified)
+        int ScanServices(ClassificationTotals totals, List<string> unclassified)
         {
             var lookups = new ServiceLookups(
                 GetComponentLookup<PrefabRef>(true),
@@ -122,7 +129,7 @@ namespace JobMultiplier.Systems
             var scanner = new ServiceScanner(EntityManager, prefabs.GetPrefabName, Mod.Setting != null && Mod.Setting.VerboseLog, lookups);
             using (NativeArray<Entity> services = m_ServiceQuery.ToEntityArray(Allocator.Temp))
             {
-                scanner.Scan(services, totals, unclassified);
+                return scanner.Scan(services, totals, unclassified);
             }
         }
     }

@@ -24,6 +24,7 @@ namespace JobMultiplier.Tests
         {
             Assert.Equal(27, WorkerTargets.CompanyTarget(30, 90));
             Assert.Equal(7, WorkerTargets.Scale(7, 95));
+            Assert.Equal(6, WorkerTargets.Scale(7, 90));
             Assert.Equal(9, WorkerTargets.Scale(9, 95));
         }
 
