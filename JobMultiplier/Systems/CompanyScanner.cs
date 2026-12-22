@@ -5,6 +5,7 @@ using Game.Companies;
 using Game.Prefabs;
 using JobMultiplier.Core;
 using Unity.Collections;
+using JobMultiplier.Components;
 using Unity.Entities;
 
 namespace JobMultiplier.Systems
@@ -69,28 +70,35 @@ namespace JobMultiplier.Systems
             int current = m_EntityManager.GetComponentData<WorkProvider>(company).m_MaxWorkers;
             Entity property = m_EntityManager.GetComponentData<PropertyRenter>(company).m_Property;
             Entity propertyPrefab = m_EntityManager.GetComponentData<PrefabRef>(property).m_Prefab;
+            bool isFixed = m_Override.HasValue && m_EntityManager.HasComponent(company, m_Override.Value);
+            int cap = m_Capacity.Of(KindOf(m_EntityManager.HasComponent<Game.Companies.ServiceAvailable>(company), m_EntityManager.HasComponent<Game.Companies.ExtractorCompany>(company)), prefab, property);
+            int original = isFixed ? 0 : OriginalOf(company, property, current);
             var facts = new WorkplaceFacts
             {
-                GameMax = m_Capacity.Of(KindOf(m_EntityManager.HasComponent<Game.Companies.ServiceAvailable>(company), m_EntityManager.HasComponent<Game.Companies.ExtractorCompany>(company)), prefab, property),
+                GameMax = CompanyPinRule.BaseWorkers(original, cap),
                 Current = current,
-                IsFixed = m_Override.HasValue && m_EntityManager.HasComponent(company, m_Override.Value),
+                IsFixed = isFixed,
                 Data = template.Data,
                 BuildingLevel = PropertyUtils.GetBuildingLevel(propertyPrefab, m_Spawnables)
             };
             readings.Add(new WorkplaceReading(template.Key, WorkplaceKind.Company, m_Reader.Read(company, facts)));
         }
 
+        int OriginalOf(Entity company, Entity property, int current)
+        {
+            bool hasBaseline = m_EntityManager.HasComponent<CompanyBaseline>(company);
+            CompanyBaseline baseline = hasBaseline ? m_EntityManager.GetComponentData<CompanyBaseline>(company) : default(CompanyBaseline);
+            return CompanyPinRule.OriginalFor(hasBaseline, baseline.m_Property == property, baseline.m_Original, current);
+        }
+
         Template BuildTemplate(Entity company, Entity prefab)
         {
-            bool commerce = m_EntityManager.HasComponent<Game.Companies.ServiceAvailable>(company);
-            bool storage = m_EntityManager.HasComponent<Game.Companies.StorageCompany>(company);
-            bool extractor = m_EntityManager.HasComponent<Game.Companies.ExtractorCompany>(company);
             IndustrialProcessData process;
             string resource = ComponentReads.TryGet(m_EntityManager, prefab, out process) ? process.m_Output.m_Resource.ToString() : string.Empty;
             WorkplaceData data;
             return new Template
             {
-                Key = CompanyClassifier.Classify(new CompanyFacts(commerce, storage, extractor, resource)),
+                Key = CompanyPrefabKeys.KeyOf(m_EntityManager, prefab),
                 Resource = resource,
                 Data = ComponentReads.TryGet(m_EntityManager, prefab, out data) ? data : (WorkplaceData?)null
             };

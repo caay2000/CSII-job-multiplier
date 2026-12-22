@@ -53,7 +53,7 @@ namespace JobMultiplier.Panel
         public static void WriteFactors(IJsonWriter writer, PendingFactors pending)
         {
             writer.TypeBegin("JobMultiplier.Factors");
-            Flag(writer, "changed", pending.HasServiceChanges);
+            Flag(writer, "changed", pending.HasChanges);
             Flag(writer, "companies", pending.HasCompanyChanges);
             Flag(writer, "blocked", ServiceMultiplierSystem.Blocked);
             writer.PropertyName("categories");

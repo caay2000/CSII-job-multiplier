@@ -147,6 +147,19 @@ namespace JobMultiplier.Core
             }
         }
 
+        public void CopyFrom(FactorTable source)
+        {
+            foreach (Category category in Enum.GetValues(typeof(Category)))
+            {
+                m_CategoryFactors[category] = source.m_CategoryFactors[category];
+            }
+            m_ItemFactors.Clear();
+            foreach (KeyValuePair<string, int> pair in source.m_ItemFactors)
+            {
+                m_ItemFactors[pair.Key] = pair.Value;
+            }
+        }
+
         public void ResetServices()
         {
             CopyWhere(new FactorTable(), category => category == Category.Services);
