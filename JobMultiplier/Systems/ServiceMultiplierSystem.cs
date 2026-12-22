@@ -78,7 +78,7 @@ namespace JobMultiplier.Systems
                 CompleteDependency();
                 PrefabSystem prefabs = World.GetOrCreateSystemManaged<PrefabSystem>();
                 var classifier = new ServiceClassifier(ServiceRules.Ordered);
-                var authored = new AuthoredPrefabs(Mod.Authored, prefabs);
+                var authored = new AuthoredPrefabs(Mod.Authored, prefabs, EntityManager);
                 var pass = new ServicePrefabPass(EntityManager, prefabs, classifier, authored, new UpgradeTargets(EntityManager, prefabs, classifier));
                 PassResult prefabResult;
                 using (NativeArray<Entity> buildings = m_BuildingPrefabs.ToEntityArray(Allocator.Temp))
@@ -97,7 +97,7 @@ namespace JobMultiplier.Systems
                 PassResult buildingResult;
                 using (NativeArray<Entity> services = m_Services.ToEntityArray(Allocator.Temp))
                 {
-                    buildingResult = new ServiceBuildingPass(EntityManager, lookups).Rewrite(services, GracePeriod());
+                    buildingResult = new ServiceBuildingPass(EntityManager, lookups, authored).Rewrite(services, GracePeriod());
                 }
                 Mod.Log.Info($"Service multiplier applied {reason}: prefabs changed {prefabResult.Changed}, upgrade prefabs treated {prefabResult.Upgrades}, buildings changed {buildingResult.Changed}, skipped {prefabResult.Skipped + buildingResult.Skipped}, services category {Mod.Factors.CategoryFactor(Category.Services)}%");
             }

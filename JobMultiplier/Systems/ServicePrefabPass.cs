@@ -65,8 +65,7 @@ namespace JobMultiplier.Systems
 
         int Apply(Entity prefab, int factor)
         {
-            bool wasScaled = m_Authored.WasScaled(prefab);
-            if (!ServiceFactors.NeedsWrite(factor, wasScaled))
+            if (!m_Authored.Touch(prefab, factor))
             {
                 return 0;
             }
