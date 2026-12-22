@@ -13,21 +13,25 @@ namespace JobMultiplier.Systems
     {
         readonly EntityManager m_EntityManager;
         readonly CompanyCapacity m_Capacity;
+        readonly WorkplaceReader m_Reader;
+        readonly ComponentType? m_Override;
 
-        public CompanyScanner(EntityManager entityManager, CompanyCapacity capacity)
+        public CompanyScanner(EntityManager entityManager, CompanyCapacity capacity, WorkplaceReader reader, ComponentType? workplacesOverride)
         {
             m_EntityManager = entityManager;
             m_Capacity = capacity;
+            m_Reader = reader;
+            m_Override = workplacesOverride;
         }
 
-        public int Scan(NativeArray<Entity> companies, ClassificationTotals totals, List<string> unclassified)
+        public int Scan(NativeArray<Entity> companies, List<WorkplaceReading> readings, List<string> unclassified)
         {
             int skipped = 0;
             foreach (Entity company in companies)
             {
                 try
                 {
-                    ScanOne(company, totals, unclassified);
+                    ScanOne(company, readings, unclassified);
                 }
                 catch (Exception e)
                 {
@@ -38,7 +42,7 @@ namespace JobMultiplier.Systems
             return skipped;
         }
 
-        void ScanOne(Entity company, ClassificationTotals totals, List<string> unclassified)
+        void ScanOne(Entity company, List<WorkplaceReading> readings, List<string> unclassified)
         {
             Entity prefab = m_EntityManager.GetComponentData<PrefabRef>(company).m_Prefab;
             bool commerce = m_EntityManager.HasComponent<ServiceAvailable>(company);
@@ -56,7 +60,9 @@ namespace JobMultiplier.Systems
 
             int current = m_EntityManager.GetComponentData<WorkProvider>(company).m_MaxWorkers;
             Entity property = m_EntityManager.GetComponentData<PropertyRenter>(company).m_Property;
-            totals.Add(key, current, m_Capacity.Of(KindOf(commerce, extractor), prefab, property));
+            int cap = m_Capacity.Of(KindOf(commerce, extractor), prefab, property);
+            bool isFixed = m_Override.HasValue && m_EntityManager.HasComponent(company, m_Override.Value);
+            readings.Add(new WorkplaceReading(key, WorkplaceKind.Company, m_Reader.Read(company, cap, current, isFixed)));
         }
 
         static CompanyKind KindOf(bool commerce, bool extractor)

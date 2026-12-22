@@ -9,56 +9,48 @@ namespace JobMultiplier.Tests
     {
         static readonly IReadOnlyList<string> s_None = new string[0];
 
-        [Fact]
-        public void TotalsAccumulatePerItem()
+        static StatisticsReport Empty()
         {
-            var totals = new ClassificationTotals();
-            totals.Add("industry.Food", 10, 30);
-            totals.Add("industry.Food", 5, 20);
-            var tally = totals.Get("industry.Food");
-            Assert.Equal(2, tally.Entities);
-            Assert.Equal(15, tally.Current);
-            Assert.Equal(50, tally.Cap);
+            return StatisticsBuilder.Build(new WorkplaceReading[0], new FactorTable(), 0, new UnemploymentTally());
         }
 
         [Fact]
-        public void UnseenItemReadsAsEmpty()
+        public void LinesCoverEveryCatalogueItemThenCity()
         {
-            var tally = new ClassificationTotals().Get("commerce.Food");
-            Assert.Equal(0, tally.Entities);
-            Assert.Equal(0, tally.Current);
-            Assert.Equal(0, tally.Cap);
+            var lines = ClassificationReport.Lines(Empty(), s_None, s_None);
+            Assert.Equal(JobCatalogue.Items.Count + 3, lines.Count);
+            Assert.Equal("industry.ConvenienceFood: buildings=0 gameMax=0 current=0 occupied=0 outside=0 fixed=0 multiplied=0 total=0", lines[0]);
+            Assert.StartsWith("city: ", lines[JobCatalogue.Items.Count]);
         }
 
         [Fact]
-        public void UnknownItemIsRejected()
+        public void ItemLineCarriesEveryColumn()
         {
-            Assert.Throws<System.ArgumentException>(() => new ClassificationTotals().Add("industry.Gold", 1, 1));
-        }
-
-        [Fact]
-        public void LinesCoverEveryCatalogueItemInOrder()
-        {
-            var lines = ClassificationReport.Lines(new ClassificationTotals(), s_None, s_None);
-            Assert.Equal(JobCatalogue.Items.Count, lines.Count);
-            Assert.Equal("industry.ConvenienceFood: entities=0 current=0 cap=0", lines[0]);
-            Assert.StartsWith("services.Other:", lines[lines.Count - 1]);
+            var report = StatisticsBuilder.Build(new[] { Company("industry.Food", 30, 12, 10, 2) }, new FactorTable(), 0, new UnemploymentTally());
+            var lines = ClassificationReport.Lines(report, s_None, s_None);
+            int index = JobCatalogue.Items.ToList().FindIndex(item => item.Key == "industry.Food");
+            Assert.Equal("industry.Food: buildings=1 gameMax=30 current=12 occupied=10 outside=2 fixed=0 multiplied=12 total=12", lines[index]);
         }
 
         [Fact]
         public void UnclassifiedNamesAreCountedAndSorted()
         {
             var services = new List<string> { "Bus Stop B", "Bus Stop A", "Bus Stop B" };
-            var lines = ClassificationReport.Lines(new ClassificationTotals(), s_None, services);
-            var tail = lines.Skip(JobCatalogue.Items.Count).ToList();
+            var lines = ClassificationReport.Lines(Empty(), s_None, services);
+            var tail = lines.Skip(JobCatalogue.Items.Count + 3).ToList();
             Assert.Equal(new[] { "unclassified service: Bus Stop A x1", "unclassified service: Bus Stop B x2" }, tail);
         }
 
         [Fact]
         public void UnclassifiedCompaniesAreReported()
         {
-            var lines = ClassificationReport.Lines(new ClassificationTotals(), new[] { "Gold" }, s_None);
+            var lines = ClassificationReport.Lines(Empty(), new[] { "Gold" }, s_None);
             Assert.Equal("unclassified company: Gold x1", lines[lines.Count - 1]);
+        }
+
+        internal static WorkplaceReading Company(string key, int gameMax, int current, int occupied, int outside)
+        {
+            return new WorkplaceReading(key, WorkplaceKind.Company, new WorkplaceCounts { Buildings = 1, GameMax = gameMax, Current = current, Occupied = occupied, Outside = outside });
         }
     }
 }
