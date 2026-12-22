@@ -37,12 +37,22 @@ namespace JobMultiplier.Systems
             m_Students = lookups.Students;
         }
 
-        public void Scan(NativeArray<Entity> services, ClassificationTotals totals, List<string> unclassified)
+        public int Scan(NativeArray<Entity> services, ClassificationTotals totals, List<string> unclassified)
         {
+            int skipped = 0;
             foreach (Entity service in services)
             {
-                ScanOne(service, totals, unclassified);
+                try
+                {
+                    ScanOne(service, totals, unclassified);
+                }
+                catch (Exception e)
+                {
+                    skipped++;
+                    Mod.Log.Warn($"Skipped service {service.Index}:{service.Version}: {e.Message}");
+                }
             }
+            return skipped;
         }
 
         void ScanOne(Entity service, ClassificationTotals totals, List<string> unclassified)

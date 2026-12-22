@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Game.Buildings;
 using Game.Companies;
@@ -19,12 +20,22 @@ namespace JobMultiplier.Systems
             m_Capacity = capacity;
         }
 
-        public void Scan(NativeArray<Entity> companies, ClassificationTotals totals, List<string> unclassified)
+        public int Scan(NativeArray<Entity> companies, ClassificationTotals totals, List<string> unclassified)
         {
+            int skipped = 0;
             foreach (Entity company in companies)
             {
-                ScanOne(company, totals, unclassified);
+                try
+                {
+                    ScanOne(company, totals, unclassified);
+                }
+                catch (Exception e)
+                {
+                    skipped++;
+                    Mod.Log.Warn($"Skipped company {company.Index}:{company.Version}: {e.Message}");
+                }
             }
+            return skipped;
         }
 
         void ScanOne(Entity company, ClassificationTotals totals, List<string> unclassified)
