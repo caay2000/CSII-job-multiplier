@@ -120,6 +120,7 @@ Pulsar **Restore vanilla** y guardar antes de quitar el mod. Si no:
 - El resto de servicios sigue multiplicado hasta que se amplíe.
 - Industria y oficinas vuelven al tope en la siguiente pasada de su IA.
 - Comercio y extractoras pueden no bajar nunca: su IA no limita al tope.
+- Empresas: los puestos originales guardados en la partida se pierden con el mod. Sin **Restore vanilla** antes, las empresas se quedan multiplicadas; al reinstalar el mod, se capturan ya multiplicadas y se multiplican otra vez.
 
 ## Maqueta: cambios pendientes
 - Separar **Game max** y **Current** en lugar de "Original", y que las empresas fijadas por Change Company no hagan

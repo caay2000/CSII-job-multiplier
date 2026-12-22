@@ -33,13 +33,17 @@ namespace JobMultiplier.Core
                 return CompanyPinDecision.Idle(state.HasBaseline);
             }
             int target = WorkerTargets.CompanyTarget(baseWorkers, state.FactorPercent);
-            bool store = !state.HasBaseline || !state.SameProperty || state.StoredOriginal != original;
+            bool store = !state.HasBaseline || !state.SameProperty || state.StoredOriginal != original || state.StoredTarget != target;
+            bool raised = target > state.Current;
+            bool grace = raised && (!state.HasBaseline || target > state.StoredTarget);
             return new CompanyPinDecision(
                 CompanyPinAction.Pinned,
                 target != state.Current ? target : -1,
                 store,
                 original,
-                false);
+                false,
+                target,
+                grace);
         }
 
         static CompanyPinDecision RestoreOrIdle(CompanyPinState state, int original)

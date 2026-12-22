@@ -1,8 +1,12 @@
+using System.Collections.Generic;
+using System.Diagnostics;
 using Colossal.Serialization.Entities;
 using Game;
+using Game.Areas;
 using Game.Buildings;
 using Game.Common;
 using Game.Companies;
+using Game.Objects;
 using Game.Prefabs;
 using Game.SceneFlow;
 using Game.Simulation;
@@ -20,19 +24,22 @@ namespace JobMultiplier.Systems
         bool m_Requested;
         bool m_MapDirty = true;
         bool m_Blocked;
+        bool m_Scheduled;
         int m_Grace;
         int m_MappedPrefabs;
+        int m_Released;
         ComponentType? m_Override;
-        EntityQuery m_Companies;
+        EntityQuery m_Framed;
+        EntityQuery m_Unframed;
         EntityQuery m_Overridden;
         EntityQuery m_Baselines;
         EntityQuery m_OverriddenBaselines;
         EntityQuery m_CompanyPrefabs;
         EntityQuery m_EfficiencyParameters;
-        EndFrameBarrier m_Barrier;
+        SimulationSystem m_Simulation;
         NativeParallelHashMap<Entity, int> m_Factors;
         NativeArray<long> m_Stats;
-        int m_Released;
+        NativeList<BaselineChange> m_Changes;
 
         public static bool Blocked => ModCompatibility.IsRealisticWorkplacesLoaded();
 
@@ -50,9 +57,10 @@ namespace JobMultiplier.Systems
         protected override void OnCreate()
         {
             base.OnCreate();
-            m_Barrier = World.GetOrCreateSystemManaged<EndFrameBarrier>();
+            m_Simulation = World.GetOrCreateSystemManaged<SimulationSystem>();
             m_Factors = new NativeParallelHashMap<Entity, int>(0, Allocator.Persistent);
             m_Stats = new NativeArray<long>(CompanyPinJob.kStatCount, Allocator.Persistent);
+            m_Changes = new NativeList<BaselineChange>(Allocator.Persistent);
         }
 
         protected override void OnDestroy()
@@ -60,6 +68,7 @@ namespace JobMultiplier.Systems
             CompleteDependency();
             m_Factors.Dispose();
             m_Stats.Dispose();
+            m_Changes.Dispose();
             base.OnDestroy();
         }
 
@@ -89,16 +98,29 @@ namespace JobMultiplier.Systems
                 }
                 return;
             }
+            if (m_Scheduled)
+            {
+                CompleteDependency();
+                m_Scheduled = false;
+                ApplyChanges();
+            }
             if (!report && m_Factors.Count() == 0 && m_Baselines.IsEmpty)
             {
                 return;
             }
             ReleaseOverridden();
-            Schedule();
+            var watch = Stopwatch.StartNew();
+            Schedule(report);
             if (report)
             {
                 Dependency.Complete();
-                LogSummary();
+                watch.Stop();
+                ApplyChanges();
+                LogSummary(watch.Elapsed.TotalMilliseconds);
+            }
+            else
+            {
+                m_Scheduled = true;
             }
         }
 
@@ -109,28 +131,52 @@ namespace JobMultiplier.Systems
                 return;
             }
             m_Override = ChangeCompatibility.FindWorkplacesOverride();
-            m_Companies = GetEntityQuery(new EntityQueryDesc
-            {
-                All = new[] { ComponentType.ReadWrite<WorkProvider>(), ComponentType.ReadOnly<PropertyRenter>(), ComponentType.ReadOnly<PrefabRef>() },
-                None = NoneFilter()
-            });
+            m_Framed = GetEntityQuery(Companies(new ComponentType[] { ComponentType.ReadOnly<UpdateFrame>() }, NoneFilter()));
+            m_Unframed = GetEntityQuery(Companies(new ComponentType[0], NoneFilterWith(ComponentType.ReadOnly<UpdateFrame>())));
             m_Baselines = GetEntityQuery(ComponentType.ReadOnly<CompanyBaseline>());
             m_CompanyPrefabs = GetEntityQuery(ComponentType.ReadOnly<PrefabData>(), ComponentType.ReadOnly<IndustrialProcessData>());
             m_EfficiencyParameters = GetEntityQuery(ComponentType.ReadOnly<BuildingEfficiencyParameterData>());
             if (m_Override.HasValue)
             {
-                m_Overridden = GetEntityQuery(ComponentType.ReadOnly<WorkProvider>(), m_Override.Value);
+                m_Overridden = GetEntityQuery(ComponentType.ReadOnly<WorkProvider>(), ComponentType.ReadOnly<CompanyData>(), m_Override.Value);
                 m_OverriddenBaselines = GetEntityQuery(ComponentType.ReadOnly<CompanyBaseline>(), m_Override.Value);
             }
             m_Ready = true;
         }
 
+        EntityQueryDesc Companies(ComponentType[] extraAll, ComponentType[] none)
+        {
+            var all = new List<ComponentType>
+            {
+                ComponentType.ReadWrite<WorkProvider>(),
+                ComponentType.ReadOnly<PropertyRenter>(),
+                ComponentType.ReadOnly<PrefabRef>(),
+                ComponentType.ReadOnly<CompanyData>()
+            };
+            all.AddRange(extraAll);
+            return new EntityQueryDesc { All = all.ToArray(), None = none };
+        }
+
         ComponentType[] NoneFilter()
         {
-            var none = new System.Collections.Generic.List<ComponentType> { ComponentType.ReadOnly<Deleted>(), ComponentType.ReadOnly<Temp>() };
+            return NoneFilterWith(default(ComponentType), false);
+        }
+
+        ComponentType[] NoneFilterWith(ComponentType extra)
+        {
+            return NoneFilterWith(extra, true);
+        }
+
+        ComponentType[] NoneFilterWith(ComponentType extra, bool hasExtra)
+        {
+            var none = new List<ComponentType> { ComponentType.ReadOnly<Deleted>(), ComponentType.ReadOnly<Temp>() };
             if (m_Override.HasValue)
             {
                 none.Add(m_Override.Value);
+            }
+            if (hasExtra)
+            {
+                none.Add(extra);
             }
             return none.ToArray();
         }
@@ -174,17 +220,36 @@ namespace JobMultiplier.Systems
             EntityManager.RemoveComponent<CompanyBaseline>(m_OverriddenBaselines);
         }
 
-        void Schedule()
+        void Schedule(bool full)
         {
             var zero = new ZeroStatsJob { m_Stats = m_Stats };
             Dependency = Unity.Jobs.IJobExtensions.Schedule(zero, Dependency);
-            var job = new CompanyPinJob
+            if (full)
+            {
+                m_Framed.ResetFilter();
+            }
+            else
+            {
+                m_Framed.SetSharedComponentFilter(new UpdateFrame { m_Index = CurrentUpdateFrame() });
+            }
+            Dependency = CreateJob().Schedule(m_Framed, Dependency);
+            Dependency = CreateJob().Schedule(m_Unframed, Dependency);
+        }
+
+        uint CurrentUpdateFrame()
+        {
+            return SimulationUtils.GetUpdateFrame(m_Simulation.frameIndex, IndustrialAISystem.kUpdatesPerDay, 16);
+        }
+
+        CompanyPinJob CreateJob()
+        {
+            return new CompanyPinJob
             {
                 m_EntityType = GetEntityTypeHandle(),
                 m_WorkProviderType = GetComponentTypeHandle<WorkProvider>(false),
                 m_PropertyRenterType = GetComponentTypeHandle<PropertyRenter>(true),
                 m_PrefabRefType = GetComponentTypeHandle<PrefabRef>(true),
-                m_Baselines = GetComponentLookup<CompanyBaseline>(true),
+                m_Baselines = GetComponentLookup<CompanyBaseline>(false),
                 m_Factors = m_Factors,
                 m_PrefabRefs = GetComponentLookup<PrefabRef>(true),
                 m_ServiceCompanyDatas = GetComponentLookup<ServiceCompanyData>(true),
@@ -193,23 +258,47 @@ namespace JobMultiplier.Systems
                 m_SpawnableBuildingDatas = GetComponentLookup<SpawnableBuildingData>(true),
                 m_IndustrialProcessDatas = GetComponentLookup<IndustrialProcessData>(true),
                 m_ExtractorCompanyDatas = GetComponentLookup<ExtractorCompanyData>(true),
-                m_Attacheds = GetComponentLookup<Game.Objects.Attached>(true),
+                m_Attacheds = GetComponentLookup<Attached>(true),
                 m_SubAreaBufs = GetBufferLookup<Game.Areas.SubArea>(true),
                 m_InstalledUpgrades = GetBufferLookup<InstalledUpgrade>(true),
                 m_Lots = GetComponentLookup<Game.Areas.Lot>(true),
-                m_Geometries = GetComponentLookup<Game.Areas.Geometry>(true),
-                m_Commands = m_Barrier.CreateCommandBuffer().AsParallelWriter(),
+                m_Geometries = GetComponentLookup<Geometry>(true),
+                m_Changes = m_Changes,
                 m_Stats = m_Stats,
                 m_GracePeriod = (short)m_Grace
             };
-            Dependency = job.Schedule(m_Companies, Dependency);
-            m_Barrier.AddJobHandleForProducer(Dependency);
         }
 
-        void LogSummary()
+        void ApplyChanges()
+        {
+            for (int i = 0; i < m_Changes.Length; i++)
+            {
+                BaselineChange change = m_Changes[i];
+                if (!EntityManager.Exists(change.Company))
+                {
+                    continue;
+                }
+                bool has = EntityManager.HasComponent<CompanyBaseline>(change.Company);
+                if (change.Remove)
+                {
+                    if (has)
+                    {
+                        EntityManager.RemoveComponent<CompanyBaseline>(change.Company);
+                    }
+                }
+                else if (!has)
+                {
+                    EntityManager.AddComponentData(change.Company, new CompanyBaseline(change.Property, change.Original, 0));
+                }
+            }
+            m_Changes.Clear();
+        }
+
+        void LogSummary(double passMilliseconds)
         {
             int overridden = m_Override.HasValue ? m_Overridden.CalculateEntityCount() : 0;
-            Mod.Log.Info($"Company multiplier applied: companies {m_Stats[CompanyPinJob.kScanned] + overridden}, scanned {m_Stats[CompanyPinJob.kScanned]}, pinned {m_Stats[CompanyPinJob.kPinned]}, restored {m_Stats[CompanyPinJob.kRestored]}, overridden by Change Company {overridden}, released {m_Released}, total jobs before {m_Stats[CompanyPinJob.kJobsBefore]}, after {m_Stats[CompanyPinJob.kJobsAfter]}, prefabs with a factor {m_MappedPrefabs}");
+            long scanned = m_Stats[CompanyPinJob.kScanned];
+            Mod.Log.Info($"Company multiplier applied: companies {scanned + overridden}, scanned {scanned}, pinned {m_Stats[CompanyPinJob.kPinned]}, restored {m_Stats[CompanyPinJob.kRestored]}, overridden by Change Company {overridden} (released {m_Released}), total jobs before {m_Stats[CompanyPinJob.kJobsBefore]}, after {m_Stats[CompanyPinJob.kJobsAfter]}, prefabs with a factor {m_MappedPrefabs}, pass {passMilliseconds:F2} ms");
         }
     }
 }
