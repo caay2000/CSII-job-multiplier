@@ -1,0 +1,22 @@
+# Job Multiplier
+
+Repo privado `caay2000/CSII-job-multiplier`. Uso en `README.md`, diseño en `docs/feature/`,
+investigación en `docs/technical-notes.md`, pruebas manuales en `docs/in-game-checklist.md`.
+
+## Qué se ha hecho y por qué
+
+- Objetivo: ciudad con muchos residentes y pocos puestos, sin tener que dibujar grandes zonas industriales.
+- Factor por categoría con excepción por elemento, en ventana propia.
+- Empresas: `max(tope del edificio, puestos originales) × factor`, porque el juego no respeta el tope en
+  almacenes, extractoras, comercios y algunas oficinas e industrias (causa de estas dos últimas sin explicar).
+- Las empresas fijadas con Change Company no se tocan. Sin soporte de Realistic Workplaces.
+- Las 7 fases de la spec están mergeadas. Escribir en la partida es la parte delicada: revisar con lupa.
+
+## Estado y pendiente
+
+- 0.1.7 desplegada; en juego solo consta probada la 0.1.0 (solo lectura).
+- Probar la checklist sobre una copia de la partida y leer `Logs/JobMultiplier.log`.
+- Errores conocidos de la checklist: cita 0.1.6; sección 4 dice "overridden by" y el log "fixed by";
+  tras subida de nivel se espera `max(tope, originales) × factor`.
+- Sin medir el coste por tick ni confirmar que la partida carga al quitar el mod.
+- Sin decidir si se publica.
