@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Game.Buildings;
 using Game.Companies;
 using JobMultiplier.Core;
@@ -11,11 +12,13 @@ namespace JobMultiplier.Systems
     {
         readonly EntityManager m_EntityManager;
         readonly ServiceLookups m_Lookups;
+        readonly AuthoredPrefabs m_Authored;
 
-        public ServiceBuildingPass(EntityManager entityManager, ServiceLookups lookups)
+        public ServiceBuildingPass(EntityManager entityManager, ServiceLookups lookups, AuthoredPrefabs authored)
         {
             m_EntityManager = entityManager;
             m_Lookups = lookups;
+            m_Authored = authored;
         }
 
         public PassResult Rewrite(NativeArray<Entity> services, short gracePeriod)
@@ -41,6 +44,10 @@ namespace JobMultiplier.Systems
 
         bool RewriteOne(Entity service, short gracePeriod)
         {
+            if (!NeedsRewrite(service))
+            {
+                return false;
+            }
             var prefabRefs = m_Lookups.PrefabRefs;
             var installedUpgrades = m_Lookups.InstalledUpgrades;
             var deleteds = m_Lookups.Deleteds;
@@ -60,6 +67,23 @@ namespace JobMultiplier.Systems
             provider.m_MaxWorkers = cap;
             m_EntityManager.SetComponentData(service, provider);
             return true;
+        }
+
+        bool NeedsRewrite(Entity service)
+        {
+            Entity owner = m_Lookups.PrefabRefs[service].m_Prefab;
+            var upgradeTouched = new List<bool>();
+            if (m_Lookups.InstalledUpgrades.TryGetBuffer(service, out DynamicBuffer<InstalledUpgrade> upgrades))
+            {
+                foreach (InstalledUpgrade upgrade in upgrades)
+                {
+                    if (m_Lookups.PrefabRefs.HasComponent(upgrade.m_Upgrade) && !m_Lookups.Deleteds.HasComponent(upgrade.m_Upgrade))
+                    {
+                        upgradeTouched.Add(m_Authored.WasTouched(m_Lookups.PrefabRefs[upgrade.m_Upgrade].m_Prefab));
+                    }
+                }
+            }
+            return ServiceFactors.BuildingNeedsWrite(m_Authored.WasTouched(owner), upgradeTouched);
         }
     }
 }
