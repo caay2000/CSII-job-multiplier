@@ -26,7 +26,7 @@ namespace JobMultiplier.Core
                 Current = Remainder(whole.Current, moved, whole.GameMax),
                 Occupied = Remainder(whole.Occupied, moved, whole.GameMax),
                 Outside = Remainder(whole.Outside, moved, whole.GameMax),
-                FreeUneducated = Remainder(whole.FreeUneducated, moved, whole.GameMax),
+                Slots = whole.Slots.Portion(Fraction(whole.GameMax - moved, whole.GameMax)),
                 IsFixed = whole.IsFixed
             };
             var taken = new WorkplaceCounts
@@ -35,9 +35,14 @@ namespace JobMultiplier.Core
                 Current = whole.Current - kept.Current,
                 Occupied = whole.Occupied - kept.Occupied,
                 Outside = whole.Outside - kept.Outside,
-                FreeUneducated = whole.FreeUneducated - kept.FreeUneducated
+                Slots = whole.Slots.Portion(Fraction(moved, whole.GameMax))
             };
             return new WorkplaceSplit(kept, taken);
+        }
+
+        static double Fraction(int part, int whole)
+        {
+            return (double)part / whole;
         }
 
         static int Remainder(int value, int moved, int gameMax)

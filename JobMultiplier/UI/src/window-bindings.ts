@@ -1,6 +1,7 @@
 import { bindValue, trigger, useValue } from "cs2/api";
 
 export const WINDOW_GROUP = "JobMultiplier.Statistics";
+export const STEP_PERCENT = 5;
 
 export interface CityStats {
     buildings: number;
@@ -21,7 +22,6 @@ export interface CityStats {
 
 export interface ItemStats {
     key: string;
-    name: string;
     buildings: number;
     gameMax: number;
     current: number;

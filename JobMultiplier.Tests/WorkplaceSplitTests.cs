@@ -7,7 +7,7 @@ namespace JobMultiplier.Tests
     {
         static WorkplaceCounts Whole()
         {
-            return new WorkplaceCounts { Buildings = 1, GameMax = 20, Current = 20, Occupied = 10, Outside = 4, FreeUneducated = 6 };
+            return new WorkplaceCounts { Buildings = 1, GameMax = 20, Current = 20, Occupied = 10, Outside = 4, Slots = new WorkplaceSlots(jobs => new[] { jobs, 0, 0, 0, 0 }, new[] { 6, 0, 0, 0, 0 }) };
         }
 
         [Fact]
@@ -23,7 +23,8 @@ namespace JobMultiplier.Tests
             Assert.Equal(15, split.Kept.Current);
             Assert.Equal(10, split.Kept.Occupied + split.Taken.Occupied);
             Assert.Equal(4, split.Kept.Outside + split.Taken.Outside);
-            Assert.Equal(6, split.Kept.FreeUneducated + split.Taken.FreeUneducated);
+            Assert.Equal(11, split.Kept.Slots.FreeUneducated(15));
+            Assert.Equal(4, split.Taken.Slots.FreeUneducated(5));
         }
 
         [Fact]
