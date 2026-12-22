@@ -17,10 +17,10 @@ export const Sidebar = ({ selectedId, onSelect, factors, stats }: SidebarProps) 
                 <button key={category.id} style={{ ...c.catButton, ...(category.id === selectedId ? c.catButtonOn : {}) }} onClick={() => onSelect(category.id)}>
                     <img src={category.icon} style={c.catIcon} />
                     <span style={c.catName}>{category.name}</span>
-                    <span style={c.catFactor}>{categoryFactor(factors, category.id)} %{overrides > 0 ? ` · ${overrides}` : ""}</span>
+                    <span style={c.catFactor}>{`${categoryFactor(factors, category.id)}%${overrides > 0 ? ` - ${overrides}` : ""}`}</span>
                 </button>
             );
         })}
-        <div style={c.note}>100 % = vanilla. Companies with a worker number fixed in Change Company are never touched.</div>
+        <div style={c.note}>100% = vanilla. Companies with a worker number fixed in Change Company are never touched.</div>
     </div>
 );

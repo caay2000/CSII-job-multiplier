@@ -40,11 +40,10 @@ namespace JobMultiplier.Core
             Occupied += counts.Occupied;
             Outside += counts.Outside;
             VacanciesBefore += before;
-            VacanciesUneducated += Vacancies.UneducatedOf(before, counts.FreeUneducated);
+            VacanciesUneducated += Vacancies.UneducatedOf(before, counts.Slots.FreeUneducated(counts.Current));
             int after = Vacancies.Of(preview.Total, counts.Occupied);
             VacanciesAfter += after;
-            int freeUneducatedAfter = counts.FreeUneducated + System.Math.Max(0, preview.Total - counts.Current);
-            VacanciesUneducatedAfter += Vacancies.UneducatedOf(after, freeUneducatedAfter);
+            VacanciesUneducatedAfter += Vacancies.UneducatedOf(after, counts.Slots.FreeUneducated(preview.Total));
         }
 
         public void SetUnemployment(int total, UnemploymentTally split)

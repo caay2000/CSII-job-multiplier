@@ -39,15 +39,22 @@ namespace JobMultiplier.Systems
             }
             if (facts.Data.HasValue)
             {
-                Workplaces slots = EconomyUtils.CalculateNumberOfWorkplaces(facts.Current, facts.Data.Value.m_Complexity, facts.BuildingLevel);
-                counts.FreeUneducated = FreeAt(slots, employedByLevel, 0) + FreeAt(slots, employedByLevel, 1);
+                var complexity = facts.Data.Value.m_Complexity;
+                int buildingLevel = facts.BuildingLevel;
+                counts.Slots = new WorkplaceSlots(jobs => SlotsOf(jobs, complexity, buildingLevel), employedByLevel);
             }
             return counts;
         }
 
-        static int FreeAt(Workplaces slots, int[] employedByLevel, int level)
+        static int[] SlotsOf(int jobs, WorkplaceComplexity complexity, int buildingLevel)
         {
-            return System.Math.Max(0, slots[level] - employedByLevel[level]);
+            Workplaces slots = EconomyUtils.CalculateNumberOfWorkplaces(jobs, complexity, buildingLevel);
+            var perLevel = new int[kLevels];
+            for (int level = 0; level < kLevels; level++)
+            {
+                perLevel[level] = slots[level];
+            }
+            return perLevel;
         }
     }
 }

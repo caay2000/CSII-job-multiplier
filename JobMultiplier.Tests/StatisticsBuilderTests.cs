@@ -62,8 +62,8 @@ namespace JobMultiplier.Tests
         [Fact]
         public void VacanciesAreJobsMinusOccupiedPerBuildingAndSplitByEducation()
         {
-            var first = new WorkplaceReading("industry.Food", WorkplaceKind.Company, new WorkplaceCounts { Buildings = 1, GameMax = 30, Current = 30, Occupied = 20, FreeUneducated = 6 });
-            var second = new WorkplaceReading("services.Other", WorkplaceKind.Service, new WorkplaceCounts { Buildings = 1, GameMax = 10, Current = 10, Occupied = 3, FreeUneducated = 1 });
+            var first = new WorkplaceReading("industry.Food", WorkplaceKind.Company, new WorkplaceCounts { Buildings = 1, GameMax = 30, Current = 30, Occupied = 20, Slots = new WorkplaceSlots(jobs => new[] { 20, 0, 0, 0, 0 }, new[] { 14, 0, 0, 6, 0 }) });
+            var second = new WorkplaceReading("services.Other", WorkplaceKind.Service, new WorkplaceCounts { Buildings = 1, GameMax = 10, Current = 10, Occupied = 3, Slots = new WorkplaceSlots(jobs => new[] { 3, 0, 0, 0, 0 }, new[] { 2, 0, 0, 1, 0 }) });
             var report = StatisticsBuilder.Build(new[] { first, second }, new FactorTable(), 0, new UnemploymentTally());
             Assert.Equal(17, report.City.VacanciesBefore);
             Assert.Equal(7, report.City.VacanciesUneducated);

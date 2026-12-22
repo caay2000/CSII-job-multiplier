@@ -14,6 +14,8 @@ namespace JobMultiplier.Tests
             pending.Begin(applied);
             Assert.Equal(150, pending.Table.EffectiveFactor("industry.Food"));
             Assert.False(pending.HasChanges);
+            pending.SetItem("industry.Food", 150);
+            Assert.False(pending.HasChanges);
         }
 
         [Fact]
@@ -83,6 +85,17 @@ namespace JobMultiplier.Tests
             pending.RestoreVanilla();
             Assert.Equal(100, pending.Table.EffectiveFactor("industry.Food"));
             Assert.False(pending.Table.HasItemFactor("industry.Food"));
+            Assert.False(pending.HasChanges);
+        }
+
+        [Fact]
+        public void HasChangesComparesWithTheAppliedTable()
+        {
+            var applied = new FactorTable();
+            applied.SetCategoryFactor(Category.Industry, 110);
+            var pending = new PendingFactors();
+            pending.Begin(applied);
+            pending.RestoreVanilla();
             Assert.True(pending.HasChanges);
         }
     }

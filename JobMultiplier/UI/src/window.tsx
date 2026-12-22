@@ -6,6 +6,8 @@ import { ItemStats, useCity, useFactors, useItems, windowActions } from "./windo
 import { Sidebar } from "./sidebar";
 import { c } from "./window-style";
 
+const CLOSE_ICON = "Media/Glyphs/Close.svg";
+
 export const StatisticsWindow = () => {
     const [selectedId, setSelected] = useState(CATALOGUE[0].id);
     const city = useCity();
@@ -17,7 +19,7 @@ export const StatisticsWindow = () => {
         <div style={c.window}>
             <div style={c.header}>
                 <span style={c.title}>Job Multiplier</span>
-                <button style={c.close} title="Close" onClick={() => windowActions.setOpen(false)}>✕</button>
+                <button style={c.close} onClick={() => windowActions.setOpen(false)}><img src={CLOSE_ICON} style={c.closeIcon} /></button>
             </div>
             <CityBar city={city} />
             <div style={c.columns}>
