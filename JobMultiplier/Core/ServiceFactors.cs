@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace JobMultiplier.Core
 {
     public static class ServiceFactors
@@ -10,6 +12,22 @@ namespace JobMultiplier.Core
         public static bool NeedsWrite(int factorPercent, bool wasScaled)
         {
             return factorPercent != FactorRules.Neutral || wasScaled;
+        }
+
+        public static bool BuildingNeedsWrite(bool ownerTouched, IEnumerable<bool> upgradeTouched)
+        {
+            if (ownerTouched)
+            {
+                return true;
+            }
+            foreach (bool touched in upgradeTouched)
+            {
+                if (touched)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public static int ForUpgrade(UpgradeTarget target, FactorTable factors)

@@ -9,7 +9,7 @@ namespace JobMultiplier.Core
             {
                 return new PreviewFigures(0, counts.Current);
             }
-            if (reading.Kind == WorkplaceKind.Service && counts.ScaledMax.HasValue && counts.ScaledMax.Value != counts.GameMax)
+            if (reading.Kind == WorkplaceKind.Service && counts.ScaledMax.HasValue && (factorPercent != FactorRules.Neutral || counts.ScaledMax.Value != counts.GameMax))
             {
                 return new PreviewFigures(counts.ScaledMax.Value, 0);
             }
