@@ -19,7 +19,7 @@ export const StatisticsWindow = () => {
         <div style={c.window}>
             <div style={c.header}>
                 <span style={c.title}>Job Multiplier</span>
-                <button style={c.close} onClick={() => windowActions.setOpen(false)}><img src={CLOSE_ICON} style={c.closeIcon} /></button>
+                <button style={c.close} onClick={() => windowActions.setOpen(false)}><div style={{ ...c.closeIcon, maskImage: `url(${CLOSE_ICON})` }} /></button>
             </div>
             <CityBar city={city} />
             <div style={c.columns}>

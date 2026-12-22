@@ -1,4 +1,4 @@
-# Lista de comprobación en el juego (Job Multiplier 0.1.6)
+# Lista de comprobación en el juego (Job Multiplier 0.1.7)
 
 Ninguno de estos puntos se ha probado todavía en partida. Hacer en el orden indicado: primero lo que no cambia nada, después servicios, empresas, Change Company y, por último, la desinstalación.
 
@@ -82,6 +82,6 @@ Implementado en la versión 0.1.5. Antes de probar Change Company, aplica un fac
 
 ## Qué anotar si algo falla
 
-- Versión del mod (0.1.6), versión del juego y si había otros mods (en especial Change Company).
+- Versión del mod (0.1.7), versión del juego y si había otros mods (en especial Change Company).
 - El archivo `Logs/JobMultiplier.log` completo.
 - Captura de la ventana y del panel de puestos de la empresa o servicio afectado.
