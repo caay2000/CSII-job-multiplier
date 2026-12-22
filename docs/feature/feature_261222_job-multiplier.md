@@ -48,20 +48,23 @@ Clasificación de servicios:
 ## Reglas de negocio e invariantes
 1. **Lo que está al 100 % no se toca.** La IA del juego sigue decidiendo sus puestos.
 2. **Factor distinto de 100 %:** el número queda fijado; la IA de la empresa no puede recortarlo ni ampliarlo.
-3. **Nunca se acumula.** El resultado sale siempre del tope del juego (empresas) o del valor original del prefab
-   (servicios), nunca del valor actual.
-4. **Empresas, nuevas y existentes:** `puestos = tope del edificio × factor`. El tope es el que calcula el juego
-   (`CompanyUtils.Get*FittingWorkers`), así que una subida de nivel, una mudanza o una extractora que crece se
-   recalculan solas. No se guarda ningún valor base por empresa.
-   - Consecuencia aceptada: hay un salto al salir del 100 %. Con 12 puestos y tope 30, un 105 % da 32 y un 90 % da 27.
+3. **Nunca se acumula.** El resultado sale siempre de un valor base, nunca del valor ya multiplicado.
+4. **Empresas:** `puestos = max(tope del edificio, puestos originales) × factor`. El tope es el que calcula el juego
+   (`CompanyUtils.Get*FittingWorkers`). Los **puestos originales** son los que tenía la empresa la primera vez que se le
+   aplica un factor distinto de 100 %, y se guardan en la partida junto con su edificio. Así no se pierden empleos en
+   los casos en que el juego no respeta el tope (almacenes, comercios, extractoras y algunas industrias y oficinas).
+   - Una mudanza descarta los puestos originales: la base pasa a ser solo el tope del edificio nuevo (no se lee el
+     valor actual, que ya está multiplicado).
+   - Una subida de nivel o una extractora que crece suben el tope y se recalculan solas.
    - Para industrias únicas se usa el mismo nivel que usa la IA de la empresa.
-   - Una extractora sin área válida no se toca hasta que la tenga.
+   - Si la base es 0 (extractora sin área y sin puestos), no se toca.
 5. **Redondeo:** hacia arriba si el factor supera 100 %, al más cercano si no. Mínimo 1. Un valor original de 0 sigue
    en 0.
-6. **Volver a 100 %:** en empresas se escribe una vez `min(actual, tope)` y el juego recupera el control. En servicios
-   se restaura el valor original.
-7. **Change Company:** una empresa con `WorkplacesOverride` no se toca ni se cuenta como multiplicada. Si se quita el
-   valor fijo, se aplica `tope × factor`.
+6. **Volver a 100 %:** en empresas se restauran los puestos originales (el tope, si hubo mudanza), se borra el dato
+   guardado y el juego recupera el control. En servicios se restaura el valor original.
+7. **Change Company:** una empresa con `WorkplacesOverride` no se toca ni se cuenta como multiplicada, y sus puestos
+   originales quedan descartados (su número actual es el que puso el jugador). Si se quita el valor fijo, la base es
+   el tope.
 8. **Servicios:** `valor original × factor`, sobre el prefab del edificio y sus ampliaciones, con el cálculo del juego
    (`CityUtils.GetCityServiceWorkplaceMaxWorkers`). Se multiplican `m_MaxWorkers` **y** `m_MinimumWorkersLimit`; sin
    el segundo, un colegio con pocos alumnos no cambia.
@@ -89,8 +92,8 @@ instancias.
 - **Rendimiento:** la pasada de empresas es un job con Burst y dependencias normales, sin `Complete()` en cada tick.
 - **Servicios:** multiplicar los prefabs (necesario en colegios, que el juego recalcula en cada pasada) y reescribir los
   edificios ya construidos. El valor original se conserva en memoria, tomado antes de la primera modificación.
-- **Persistencia:** solo los factores, serializados en la partida. Sirven también para saber qué pasa de un factor
-  distinto de 100 % a 100 % (regla 6).
+- **Persistencia:** los factores, serializados en la partida, y un componente serializado por empresa multiplicada con
+  sus puestos originales y su edificio. Verificar que la partida carga sin el mod.
 - **Estadísticas:** solo con la ventana abierta y cada pocos segundos. De fuera = `CitizenFlags.Commuter`;
   parados = `CountHouseholdDataSystem`.
 
@@ -106,7 +109,7 @@ tests. Cada fase es una versión con su PR y revisión.
 | 1c | 0.1.2 | Ventana según la maqueta, con los cambios pendientes, aún sin aplicar nada | Se abre en el juego y muestra las cifras |
 | 2 | 0.1.3 | Factores, herencia y persistencia; multiplicador de servicios | Un colegio con pocos alumnos y un servicio normal mantienen su número tras guardar, cargar y volver a 100 %; cargar otra partida en la misma sesión no arrastra factores; no hay apagones al aplicar |
 | 3a | 0.1.4 | Multiplicador de empresas | Los números aguantan varios días de juego sin despidos en bucle; se anotan número de empresas y quiebras antes y después |
-| 3b | 0.1.5 | Change Company, mudanzas y subidas de nivel | Las fijadas no cambian; mudanza y subida de nivel dan `tope × factor` |
+| 3b | 0.1.5 | Change Company, mudanzas y subidas de nivel | Las fijadas no cambian; mudanza y subida de nivel dan `base × factor` sin acumular |
 | 4 | 0.1.6 | Ficha | Publicable |
 
 No hay arnés HTML: la ventana se prueba directamente en el juego.
