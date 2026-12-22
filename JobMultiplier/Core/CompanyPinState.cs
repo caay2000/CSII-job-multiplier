@@ -2,11 +2,12 @@ namespace JobMultiplier.Core
 {
     public readonly struct CompanyPinState
     {
-        public CompanyPinState(bool hasBaseline, bool sameProperty, int storedOriginal, int gameCap, int current, int factorPercent, bool overridden)
+        public CompanyPinState(bool hasBaseline, bool sameProperty, int storedOriginal, int storedTarget, int gameCap, int current, int factorPercent, bool overridden)
         {
             HasBaseline = hasBaseline;
             SameProperty = sameProperty;
             StoredOriginal = storedOriginal;
+            StoredTarget = storedTarget;
             GameCap = gameCap;
             Current = current;
             FactorPercent = factorPercent;
@@ -18,6 +19,8 @@ namespace JobMultiplier.Core
         public bool SameProperty { get; }
 
         public int StoredOriginal { get; }
+
+        public int StoredTarget { get; }
 
         public int GameCap { get; }
 

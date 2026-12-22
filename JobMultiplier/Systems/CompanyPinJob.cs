@@ -23,6 +23,7 @@ namespace JobMultiplier.Systems
         public const int kJobsBefore = 3;
         public const int kJobsAfter = 4;
         public const int kStatCount = 5;
+        const int kIndustryDefaultLevel = 5;
 
         [ReadOnly]
         public EntityTypeHandle m_EntityType;
@@ -35,7 +36,6 @@ namespace JobMultiplier.Systems
         [ReadOnly]
         public ComponentTypeHandle<PrefabRef> m_PrefabRefType;
 
-        [ReadOnly]
         public ComponentLookup<CompanyBaseline> m_Baselines;
 
         [ReadOnly]
@@ -75,9 +75,9 @@ namespace JobMultiplier.Systems
         public ComponentLookup<Game.Areas.Lot> m_Lots;
 
         [ReadOnly]
-        public ComponentLookup<Game.Areas.Geometry> m_Geometries;
+        public ComponentLookup<Geometry> m_Geometries;
 
-        public EntityCommandBuffer.ParallelWriter m_Commands;
+        public NativeList<BaselineChange> m_Changes;
 
         public NativeArray<long> m_Stats;
 
@@ -98,9 +98,11 @@ namespace JobMultiplier.Systems
                 m_Stats[kJobsBefore] += current;
                 m_Stats[kJobsAfter] += current;
 
+                Entity property = renters[i].m_Property;
+                Entity companyPrefab = prefabs[i].m_Prefab;
                 int factor = FactorRules.Neutral;
                 int mapped;
-                if (m_Factors.TryGetValue(prefabs[i].m_Prefab, out mapped))
+                if (m_Factors.TryGetValue(companyPrefab, out mapped))
                 {
                     factor = mapped;
                 }
@@ -109,16 +111,47 @@ namespace JobMultiplier.Systems
                 {
                     continue;
                 }
+                if (!IsUsable(property, companyPrefab))
+                {
+                    continue;
+                }
+                bool extractor = m_ExtractorCompanyDatas.HasComponent(companyPrefab);
+                if (extractor && current == 0 && !hasBaseline)
+                {
+                    continue;
+                }
 
-                Entity property = renters[i].m_Property;
                 CompanyBaseline baseline = hasBaseline ? m_Baselines[company] : default(CompanyBaseline);
-                int cap = CompanyUtils.GetCompanyMaxFittingWorkers(company, property, ref m_PrefabRefs, ref m_ServiceCompanyDatas, ref m_BuildingDatas, ref m_BuildingPropertyDatas, ref m_SpawnableBuildingDatas, ref m_IndustrialProcessDatas, ref m_ExtractorCompanyDatas, ref m_Attacheds, ref m_SubAreaBufs, ref m_InstalledUpgrades, ref m_Lots, ref m_Geometries);
-                var state = new CompanyPinState(hasBaseline, baseline.m_Property == property, baseline.m_Original, cap, current, factor, false);
+                int cap = CapOf(company, companyPrefab, property, extractor);
+                var state = new CompanyPinState(hasBaseline, baseline.m_Property == property, baseline.m_Original, baseline.m_Target, cap, current, factor, false);
                 CompanyPinDecision decision = CompanyPinRule.Decide(state);
-
+                if (decision.Action == CompanyPinAction.Pinned)
+                {
+                    m_Stats[kPinned] += 1;
+                }
+                if (!hasBaseline)
+                {
+                    if (decision.StoreBaseline)
+                    {
+                        m_Changes.Add(new BaselineChange(company, property, decision.StoredOriginal, false));
+                    }
+                    continue;
+                }
+                if (decision.RemoveBaseline)
+                {
+                    m_Changes.Add(new BaselineChange(company, property, 0, true));
+                    if (decision.Action == CompanyPinAction.Restored)
+                    {
+                        m_Stats[kRestored] += 1;
+                    }
+                }
+                else if (decision.StoreBaseline)
+                {
+                    m_Baselines[company] = new CompanyBaseline(property, decision.StoredOriginal, decision.Target);
+                }
                 if (decision.Write >= 0)
                 {
-                    if (decision.Raises(current))
+                    if (decision.GraceDue)
                     {
                         provider.m_EfficiencyCooldown = ClampCooldown(provider.m_EfficiencyCooldown, m_GracePeriod);
                     }
@@ -126,28 +159,33 @@ namespace JobMultiplier.Systems
                     providers[i] = provider;
                     m_Stats[kJobsAfter] += decision.Write - current;
                 }
-                if (decision.Action == CompanyPinAction.Pinned)
-                {
-                    m_Stats[kPinned] += 1;
-                }
-                if (decision.StoreBaseline)
-                {
-                    var stored = new CompanyBaseline(property, decision.StoredOriginal);
-                    if (hasBaseline)
-                    {
-                        m_Commands.SetComponent(unfilteredChunkIndex, company, stored);
-                    }
-                    else
-                    {
-                        m_Commands.AddComponent(unfilteredChunkIndex, company, stored);
-                    }
-                }
-                if (decision.RemoveBaseline && hasBaseline)
-                {
-                    m_Commands.RemoveComponent<CompanyBaseline>(unfilteredChunkIndex, company);
-                    m_Stats[kRestored] += 1;
-                }
             }
+        }
+
+        bool IsUsable(Entity property, Entity companyPrefab)
+        {
+            if (property == Entity.Null || !m_PrefabRefs.HasComponent(property) || !m_IndustrialProcessDatas.HasComponent(companyPrefab))
+            {
+                return false;
+            }
+            Entity propertyPrefab = m_PrefabRefs[property].m_Prefab;
+            return m_BuildingDatas.HasComponent(propertyPrefab) && m_BuildingPropertyDatas.HasComponent(propertyPrefab);
+        }
+
+        int CapOf(Entity company, Entity companyPrefab, Entity property, bool extractor)
+        {
+            Entity propertyPrefab = m_PrefabRefs[property].m_Prefab;
+            if (m_ServiceCompanyDatas.HasComponent(companyPrefab) || extractor)
+            {
+                return CompanyUtils.GetCompanyMaxFittingWorkers(company, property, ref m_PrefabRefs, ref m_ServiceCompanyDatas, ref m_BuildingDatas, ref m_BuildingPropertyDatas, ref m_SpawnableBuildingDatas, ref m_IndustrialProcessDatas, ref m_ExtractorCompanyDatas, ref m_Attacheds, ref m_SubAreaBufs, ref m_InstalledUpgrades, ref m_Lots, ref m_Geometries);
+            }
+            int level = kIndustryDefaultLevel;
+            SpawnableBuildingData spawnable;
+            if (m_SpawnableBuildingDatas.TryGetComponent(propertyPrefab, out spawnable))
+            {
+                level = spawnable.m_Level;
+            }
+            return CompanyUtils.GetIndustrialAndOfficeFittingWorkers(m_BuildingDatas[propertyPrefab], m_BuildingPropertyDatas[propertyPrefab], level, m_IndustrialProcessDatas[companyPrefab]);
         }
 
         static short ClampCooldown(short cooldown, short grace)
