@@ -14,9 +14,9 @@ investigación en `docs/technical-notes.md`, pruebas manuales en `docs/in-game-c
 
 ## Estado y pendiente
 
-- 0.1.7 desplegada; en juego solo consta probada la 0.1.0 (solo lectura).
+- 0.1.7 desplegada. Ningún punto de la checklist probado en partida.
 - Probar la checklist sobre una copia de la partida y leer `Logs/JobMultiplier.log`.
-- Errores conocidos de la checklist: cita 0.1.6; sección 4 dice "overridden by" y el log "fixed by";
+- Errores conocidos de la checklist: la sección 4 dice "overridden by" y el log "fixed by";
   tras subida de nivel se espera `max(tope, originales) × factor`.
 - Sin medir el coste por tick ni confirmar que la partida carga al quitar el mod.
 - Sin decidir si se publica.
