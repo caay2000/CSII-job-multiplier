@@ -155,11 +155,12 @@ namespace JobMultiplier.Systems
             ApplyChanges();
             LogOutliers();
             long jobsBefore = m_Stats[CompanyPinJob.kJobsBefore];
+            long restored = m_Stats[CompanyPinJob.kRestored];
             Schedule(true, false);
             Dependency.Complete();
             ApplyChanges();
             watch.Stop();
-            LogSummary(jobsBefore, watch.Elapsed.TotalMilliseconds);
+            LogSummary(jobsBefore, restored, watch.Elapsed.TotalMilliseconds);
         }
 
         void EnsureReady()
@@ -360,11 +361,11 @@ namespace JobMultiplier.Systems
             }
         }
 
-        void LogSummary(long jobsBefore, double passMilliseconds)
+        void LogSummary(long jobsBefore, long restored, double passMilliseconds)
         {
             int fixedByChangeCompany = m_Override.HasValue ? m_Overridden.CalculateEntityCount() : 0;
             long scanned = m_Stats[CompanyPinJob.kScanned];
-            Mod.Log.Info($"Company multiplier applied: companies {scanned + fixedByChangeCompany}, scanned {scanned}, pinned {m_Stats[CompanyPinJob.kPinned]}, restored {m_Stats[CompanyPinJob.kRestored]}, fixed by Change Company {fixedByChangeCompany}, above max before pinning {m_Outliers.Length}, total jobs before {jobsBefore}, after {m_Stats[CompanyPinJob.kJobsAfter]}, prefabs with a factor {m_MappedPrefabs}, pass {passMilliseconds:F2} ms");
+            Mod.Log.Info($"Company multiplier applied: companies {scanned + fixedByChangeCompany}, scanned {scanned}, pinned {m_Stats[CompanyPinJob.kPinned]}, restored {restored}, fixed by Change Company {fixedByChangeCompany}, above max before pinning {m_Outliers.Length}, total jobs before {jobsBefore}, after {m_Stats[CompanyPinJob.kJobsAfter]}, prefabs with a factor {m_MappedPrefabs}, pass {passMilliseconds:F2} ms");
         }
     }
 }

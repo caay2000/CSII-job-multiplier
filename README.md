@@ -8,8 +8,8 @@ Early version (0.1.6). It has not yet been tested much in game. Make a copy of y
 ## Features
 
 - Multipliers from 25 % to 500 %, in steps of 5 %, for four categories: industry, commerce, offices and services.
-- Each item starts at 100 % and follows its category until you set its own value.
-- In-game window, opened with the button in the top-left corner. It shows city totals (jobs before and after, occupied, vacancies and unemployed, with and without education) and, for each category and item, the game's maximum, the current workers and the result of the factor.
+- Each item starts at 100 % and follows its category until you set its own value (**Reset** on a row gives it back to the category).
+- In-game window, opened with the button in the top-left corner. It shows city totals (jobs before and after, occupied, vacancies and unemployed, with and without education) and, for each category and item, the game's maximum, the current jobs, the occupied jobs, the result of the factor and the total.
 - Changes stay pending until **Apply**. Closing the window discards them. **Restore vanilla** sets everything back to 100 % at once.
 - Apply and Restore vanilla also work while the game is paused.
 - Companies: jobs = max(job capacity of the building, original jobs of the company) × factor.
@@ -23,22 +23,26 @@ Early version (0.1.6). It has not yet been tested much in game. Make a copy of y
 - Wages, education requirements, production and demand are not changed. New vacancies still affect the game's industrial and residential demand.
 - Some buildings (commerce, warehouses, extractors) do not follow the game's job cap, so the mod uses their original number of jobs as the base.
 - Outside connections are not multiplied.
+- Inflated companies may go bankrupt or move away. More service jobs raise the city's expenses. Lowering a factor fires the workers above the new number. Unemployment may not go down.
+
+## Install
+
+1. Close the game.
+2. Build and deploy the mod to the game's mods folder:
+
+   ```
+   dotnet build JobMultiplier/JobMultiplier.csproj -p:Deploy=true
+   ```
+
+   The paths come from `ManagedPath` and `LocalModsPath` in `JobMultiplier/JobMultiplier.csproj`. Override them on the command line if they differ. Without `-p:Deploy=true` nothing is copied.
+3. Copy your save before the first load with the mod. Never overwrite the original save.
 
 ## Build and test
 
-Build without deploying:
-
 ```
 dotnet build JobMultiplier/JobMultiplier.csproj
-```
-
-Tests:
-
-```
 dotnet test JobMultiplier.Tests/JobMultiplier.Tests.csproj
 ```
-
-The output is copied to the game's mods folder only with `-p:Deploy=true`. The paths come from `ManagedPath` and `LocalModsPath` in `JobMultiplier/JobMultiplier.csproj`; override them on the command line if they differ.
 
 Window (UI), in `JobMultiplier/UI`:
 
@@ -52,17 +56,24 @@ npx webpack
 
 ## Uninstall
 
-1. Open the Job Multiplier window and press **Restore vanilla**.
-2. Save the game.
-3. Remove the mod.
+In every city where you used the mod:
 
-If you skip the first two steps, services and companies can stay multiplied after the mod is gone, and the original company numbers stored in the save are lost.
+1. Disable Realistic Workplaces and Households if it is loaded. With it loaded, the mod writes nothing, so Restore vanilla cannot run.
+2. Open the Job Multiplier window and press **Restore vanilla**.
+3. Save the game.
+4. Remove the mod.
+
+If you skip these steps, services and companies can stay multiplied after the mod is gone, and the original company numbers stored in the save are lost. Reinstalling the mod without restoring first can multiply them again.
 
 ## Log
 
-The mod writes `Logs/JobMultiplier.log` in the game's data folder. It records the version and settings on load, the city classification and statistics, the factors applied on load and after each change, companies pinned, restored or left to Change Company, and exceptions from the mod.
+The mod writes `Logs/JobMultiplier.log` in the game's data folder.
 
-The **Verbose log** option (Options, Main, General) adds one line per service building when a city loads.
+- On load: the services category percentage and the service multiplier result, the company multiplier result (companies pinned, restored and fixed by Change Company, and the number of company prefabs with a factor), and the city statistics block "City statistics (read-only), one line per catalogue item".
+- After each change: the same summary lines with the new counts.
+- Exceptions from the mod.
+
+With **Verbose log** on (Options, Main, General), the log also gets one line per service building when a city loads, one line for each company above its maximum before it is pinned, and the components of any unclassified service.
 
 Send this file with any bug report.
 

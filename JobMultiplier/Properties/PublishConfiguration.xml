@@ -14,7 +14,7 @@ Every item starts at 100 %, which is the game's own number. An item without its 
 **Window**
 - Open it with the button in the top-left corner (industry icon).
 - The city section shows jobs before and after, occupied jobs, vacancies and unemployed, with and without education.
-- Each category and item shows the game's maximum, the current workers, and the result of your factor.
+- Each category and item shows the game's maximum, the current jobs, the occupied jobs, and the result of your factor.
 - Changes stay pending until you press **Apply**. Closing the window discards pending changes.
 - **Restore vanilla** sets everything back to 100 % at once.
 - Apply and Restore vanilla take effect right away, also while the game is paused.
@@ -25,21 +25,28 @@ Every item starts at 100 %, which is the game's own number. An item without its 
 - When jobs go up, the building gets a short efficiency grace period, as the game gives to new buildings.
 - Factors and original numbers are stored in the save. Each save keeps its own factors.
 
+**Things to watch**
+- A company with more jobs than it can fill may go bankrupt or move away.
+- More service jobs raise the city's expenses, because their wages are paid by the city.
+- Lowering a factor fires the workers above the new number.
+- Unemployment may not go down, because vacancies that require studies attract people from outside the city.
+
 **Compatibility**
 - Change Company: companies whose job number you set with Change Company are not changed.
-- Realistic Workplaces and Households: when it is loaded, Job Multiplier writes nothing and Apply is disabled.
+- Realistic Workplaces and Households: when it is loaded, Job Multiplier writes nothing and Apply is disabled. Disable it before you press Restore vanilla.
 
-**Before you uninstall**
-1. Open the window and press **Restore vanilla**.
-2. Save the game.
-3. Then remove the mod.
+**Before you uninstall, in every city where you used the mod**
+1. Disable Realistic Workplaces and Households if it is loaded.
+2. Open the window and press **Restore vanilla**.
+3. Save the game.
+4. Then remove the mod.
 
-If you skip these steps, services and companies can stay multiplied after the mod is gone.
+If you skip these steps, services and companies can stay multiplied after the mod is gone. Reinstalling the mod without restoring first can multiply them again.
 
 **Early version**
 This is an early version and it has not yet been tested much in game. Make a copy of your save before you use it. If something goes wrong, send the file Logs/JobMultiplier.log with your report.
 
-Verbose log (Options, Main, General) adds one line per service building to the log when a city loads.
+Verbose log (Options, Main, General) adds one line per service building, and one line per company above its maximum, to the log when a city loads.
 	</LongDescription>
 	<Thumbnail Value="Properties/Thumbnail.png" />
 	<Tag Value="Code Mod" />
