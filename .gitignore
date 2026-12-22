@@ -6,3 +6,4 @@ __pycache__/
 *.user
 /out/
 TestResults/
+docs/mockups/multiplier-window.html
