@@ -2,19 +2,51 @@ using System.Collections.Generic;
 
 namespace JobMultiplier.Core
 {
-    public sealed class AuthoredServices
+    public sealed class AuthoredServices<TKey>
     {
-        readonly Dictionary<string, ServiceWorkers> m_Values = new Dictionary<string, ServiceWorkers>();
+        readonly Dictionary<TKey, Entry> m_Entries = new Dictionary<TKey, Entry>();
 
-        public ServiceWorkers Capture(string prefabName, ServiceWorkers current)
+        public ServiceWorkers Resolve(TKey key, ServiceWorkers current)
         {
-            ServiceWorkers authored;
-            if (m_Values.TryGetValue(prefabName, out authored))
+            Entry entry;
+            if (m_Entries.TryGetValue(key, out entry) && entry.Written.HasValue && entry.Written.Value.Equals(current))
             {
-                return authored;
+                return entry.Authored;
             }
-            m_Values[prefabName] = current;
+            m_Entries[key] = new Entry(current);
             return current;
+        }
+
+        public bool WasScaled(TKey key)
+        {
+            Entry entry;
+            return m_Entries.TryGetValue(key, out entry) && entry.WasScaled;
+        }
+
+        public void Record(TKey key, ServiceWorkers written, bool scaled)
+        {
+            Entry entry;
+            if (!m_Entries.TryGetValue(key, out entry))
+            {
+                entry = new Entry(written);
+            }
+            entry.Written = written;
+            entry.WasScaled = scaled;
+            m_Entries[key] = entry;
+        }
+
+        sealed class Entry
+        {
+            public Entry(ServiceWorkers authored)
+            {
+                Authored = authored;
+            }
+
+            public ServiceWorkers Authored { get; }
+
+            public ServiceWorkers? Written { get; set; }
+
+            public bool WasScaled { get; set; }
         }
     }
 }

@@ -21,6 +21,8 @@ namespace JobMultiplier.Systems
         EntityQuery m_EfficiencyParameters;
         bool m_Requested;
 
+        public static bool Blocked => ModCompatibility.IsRealisticWorkplacesLoaded();
+
         public void Request()
         {
             m_Requested = true;
@@ -31,11 +33,12 @@ namespace JobMultiplier.Systems
             base.OnCreate();
             m_BuildingPrefabs = GetEntityQuery(new EntityQueryDesc
             {
-                All = new[] { ComponentType.ReadOnly<PrefabData>(), ComponentType.ReadOnly<WorkplaceData>(), ComponentType.ReadOnly<ServiceUpkeepData>() }
+                All = new[] { ComponentType.ReadOnly<PrefabData>(), ComponentType.ReadOnly<WorkplaceData>(), ComponentType.ReadOnly<ServiceUpkeepData>() },
+                None = new[] { ComponentType.ReadOnly<ServiceUpgradeData>() }
             });
             m_UpgradePrefabs = GetEntityQuery(new EntityQueryDesc
             {
-                All = new[] { ComponentType.ReadOnly<PrefabData>(), ComponentType.ReadOnly<WorkplaceData>(), ComponentType.ReadOnly<Game.Buildings.ServiceUpgrade>() }
+                All = new[] { ComponentType.ReadOnly<PrefabData>(), ComponentType.ReadOnly<WorkplaceData>(), ComponentType.ReadOnly<ServiceUpgradeData>() }
             });
             m_Services = GetEntityQuery(new EntityQueryDesc
             {
@@ -65,18 +68,23 @@ namespace JobMultiplier.Systems
         void Apply(string reason)
         {
             m_Requested = false;
+            if (Blocked)
+            {
+                Mod.Log.Warn("Realistic Workplaces and Households is loaded: Job Multiplier writes nothing to the city");
+                return;
+            }
             try
             {
                 CompleteDependency();
                 PrefabSystem prefabs = World.GetOrCreateSystemManaged<PrefabSystem>();
                 var classifier = new ServiceClassifier(ServiceRules.Ordered);
-                var authored = new AuthoredPrefabs(Mod.Authored, prefabs.GetPrefabName);
-                var pass = new ServicePrefabPass(EntityManager, classifier, authored, new UpgradeTargets(EntityManager, prefabs, classifier));
-                int prefabsChanged;
+                var authored = new AuthoredPrefabs(Mod.Authored, prefabs);
+                var pass = new ServicePrefabPass(EntityManager, prefabs, classifier, authored, new UpgradeTargets(EntityManager, prefabs, classifier));
+                PassResult prefabResult;
                 using (NativeArray<Entity> buildings = m_BuildingPrefabs.ToEntityArray(Allocator.Temp))
                 using (NativeArray<Entity> upgrades = m_UpgradePrefabs.ToEntityArray(Allocator.Temp))
                 {
-                    prefabsChanged = pass.Rewrite(buildings, upgrades, Mod.Factors);
+                    prefabResult = pass.Rewrite(buildings, upgrades, Mod.Factors);
                 }
                 var lookups = new ServiceLookups(
                     GetComponentLookup<PrefabRef>(true),
@@ -86,12 +94,12 @@ namespace JobMultiplier.Systems
                     GetComponentLookup<SchoolData>(true),
                     GetBufferLookup<Game.Buildings.Student>(true),
                     GetComponentLookup<SpawnableBuildingData>(true));
-                int buildingsChanged;
+                PassResult buildingResult;
                 using (NativeArray<Entity> services = m_Services.ToEntityArray(Allocator.Temp))
                 {
-                    buildingsChanged = new ServiceBuildingPass(EntityManager, lookups).Rewrite(services, GracePeriod());
+                    buildingResult = new ServiceBuildingPass(EntityManager, lookups).Rewrite(services, GracePeriod());
                 }
-                Mod.Log.Info($"Service multiplier applied {reason}: {prefabsChanged} prefabs and {buildingsChanged} buildings changed, services category {Mod.Factors.CategoryFactor(Category.Services)}%");
+                Mod.Log.Info($"Service multiplier applied {reason}: prefabs changed {prefabResult.Changed}, upgrade prefabs treated {prefabResult.Upgrades}, buildings changed {buildingResult.Changed}, skipped {prefabResult.Skipped + buildingResult.Skipped}, services category {Mod.Factors.CategoryFactor(Category.Services)}%");
             }
             catch (Exception e)
             {

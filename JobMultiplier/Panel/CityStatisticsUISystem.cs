@@ -111,7 +111,7 @@ namespace JobMultiplier.Panel
 
         void ApplyServices()
         {
-            if (!m_Pending.HasServiceChanges)
+            if (!m_Pending.HasServiceChanges || ServiceMultiplierSystem.Blocked)
             {
                 return;
             }
@@ -123,6 +123,10 @@ namespace JobMultiplier.Panel
 
         void RestoreVanilla()
         {
+            if (ServiceMultiplierSystem.Blocked)
+            {
+                return;
+            }
             Mod.Factors.Reset();
             m_Pending.Begin(Mod.Factors);
             World.GetOrCreateSystemManaged<ServiceMultiplierSystem>().Request();

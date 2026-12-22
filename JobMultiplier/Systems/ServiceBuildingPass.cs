@@ -1,5 +1,7 @@
+using System;
 using Game.Buildings;
 using Game.Companies;
+using JobMultiplier.Core;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -16,17 +18,25 @@ namespace JobMultiplier.Systems
             m_Lookups = lookups;
         }
 
-        public int Rewrite(NativeArray<Entity> services, short gracePeriod)
+        public PassResult Rewrite(NativeArray<Entity> services, short gracePeriod)
         {
             int changed = 0;
+            int skipped = 0;
             foreach (Entity service in services)
             {
-                if (m_EntityManager.HasComponent<WorkProvider>(service) && RewriteOne(service, gracePeriod))
+                try
                 {
-                    changed++;
+                    if (m_EntityManager.HasComponent<WorkProvider>(service) && RewriteOne(service, gracePeriod))
+                    {
+                        changed++;
+                    }
+                }
+                catch (Exception)
+                {
+                    skipped++;
                 }
             }
-            return changed;
+            return new PassResult(changed, skipped, 0);
         }
 
         bool RewriteOne(Entity service, short gracePeriod)
@@ -45,7 +55,7 @@ namespace JobMultiplier.Systems
             }
             if (cap > provider.m_MaxWorkers)
             {
-                provider.m_EfficiencyCooldown = (short)System.Math.Max((long)short.MinValue, provider.m_EfficiencyCooldown - gracePeriod);
+                provider.m_EfficiencyCooldown = (short)Math.Max((long)short.MinValue, provider.m_EfficiencyCooldown - gracePeriod);
             }
             provider.m_MaxWorkers = cap;
             m_EntityManager.SetComponentData(service, provider);

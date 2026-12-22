@@ -42,6 +42,7 @@ export interface CategoryFactor {
 export interface FactorState {
     changed: boolean;
     companies: boolean;
+    blocked: boolean;
     categories: CategoryFactor[];
 }
 
