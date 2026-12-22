@@ -127,7 +127,7 @@ namespace JobMultiplier.Systems
 
                 CompanyBaseline baseline = hasBaseline ? m_Baselines[company] : default(CompanyBaseline);
                 int cap = CapOf(company, companyPrefab, property, extractor);
-                if (m_CollectOutliers && CompanyOutlierRule.IsOutlier(current, cap))
+                if (m_CollectOutliers && !hasBaseline && CompanyOutlierRule.IsOutlier(current, cap))
                 {
                     m_Outliers.Add(new CompanyOutlier(companyPrefab, current, cap, LevelOf(property)));
                 }

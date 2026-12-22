@@ -39,7 +39,7 @@ namespace JobMultiplier.Core
 
         public static CompanyPinDecision Discard()
         {
-            return new CompanyPinDecision(CompanyPinAction.Discarded, -1, true, 0, false);
+            return new CompanyPinDecision(CompanyPinAction.Discarded, -1, false, 0, true);
         }
     }
 }

@@ -111,15 +111,14 @@ namespace JobMultiplier.Tests
         }
 
         [Fact]
-        public void OverriddenCompanyIsNeverWrittenAndKeepsZeroOriginal()
+        public void OverriddenCompanyIsNeverWrittenAndLosesItsBaseline()
         {
             var state = new CompanyPinState(true, true, 20, 30, 20, 33, 150, overridden: true);
             CompanyPinDecision decision = CompanyPinRule.Decide(state);
             Assert.Equal(CompanyPinAction.Discarded, decision.Action);
             Assert.Equal(-1, decision.Write);
-            Assert.True(decision.StoreBaseline);
-            Assert.Equal(0, decision.StoredOriginal);
-            Assert.False(decision.RemoveBaseline);
+            Assert.False(decision.StoreBaseline);
+            Assert.True(decision.RemoveBaseline);
         }
 
         [Fact]
