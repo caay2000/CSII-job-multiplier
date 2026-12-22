@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Game.Buildings;
-using Game.Prefabs;
 using JobMultiplier.Core;
 using Unity.Entities;
 
@@ -22,87 +21,75 @@ namespace JobMultiplier.Systems
         public FactorScope Scope { get; }
     }
 
-    public sealed class UpgradeSplitter
+    public struct InstalledService
     {
-        readonly EntityManager m_EntityManager;
-        readonly PrefabSystem m_Prefabs;
-        readonly ServiceClassifier m_Classifier;
-        readonly BufferLookup<InstalledUpgrade> m_InstalledUpgrades;
-        readonly ComponentLookup<PrefabRef> m_PrefabRefs;
-        readonly ComponentLookup<Game.Common.Deleted> m_Deleteds;
-        readonly ComponentLookup<WorkplaceData> m_Workplaces;
-        readonly Dictionary<Entity, UpgradeTarget> m_TargetByUpgrade = new Dictionary<Entity, UpgradeTarget>();
-
-        public UpgradeSplitter(EntityManager entityManager, PrefabSystem prefabs, ServiceClassifier classifier, ServiceLookups lookups)
+        public InstalledService(ServiceWorkers authored, UpgradeTarget target)
         {
-            m_EntityManager = entityManager;
-            m_Prefabs = prefabs;
-            m_Classifier = classifier;
-            m_InstalledUpgrades = lookups.InstalledUpgrades;
-            m_PrefabRefs = lookups.PrefabRefs;
-            m_Deleteds = lookups.Deleteds;
-            m_Workplaces = lookups.Workplaces;
+            Authored = authored;
+            Target = target;
         }
 
-        public List<UpgradeShare> SharesAwayFrom(Entity owner, string ownerKey)
+        public ServiceWorkers Authored { get; }
+
+        public UpgradeTarget Target { get; }
+    }
+
+    public sealed class UpgradeSplitter
+    {
+        readonly AuthoredPrefabs m_Authored;
+        readonly UpgradeTargets m_Targets;
+        readonly ServiceLookups m_Lookups;
+
+        public UpgradeSplitter(AuthoredPrefabs authored, UpgradeTargets targets, ServiceLookups lookups)
+        {
+            m_Authored = authored;
+            m_Targets = targets;
+            m_Lookups = lookups;
+        }
+
+        public List<InstalledService> InstalledOf(Entity owner)
+        {
+            var installed = new List<InstalledService>();
+            if (!m_Lookups.InstalledUpgrades.TryGetBuffer(owner, out DynamicBuffer<InstalledUpgrade> upgrades))
+            {
+                return installed;
+            }
+            foreach (InstalledUpgrade upgrade in upgrades)
+            {
+                if (!m_Lookups.PrefabRefs.HasComponent(upgrade.m_Upgrade) || m_Lookups.Deleteds.HasComponent(upgrade.m_Upgrade))
+                {
+                    continue;
+                }
+                Entity upgradePrefab = m_Lookups.PrefabRefs[upgrade.m_Upgrade].m_Prefab;
+                if (!m_Lookups.Workplaces.HasComponent(upgradePrefab))
+                {
+                    continue;
+                }
+                ServiceWorkers authored = m_Authored.Of(upgradePrefab, m_Lookups.Workplaces[upgradePrefab]);
+                installed.Add(new InstalledService(authored, m_Targets.Of(upgradePrefab)));
+            }
+            return installed;
+        }
+
+        public List<UpgradeShare> SharesAwayFrom(string ownerKey, List<InstalledService> installed)
         {
             var shares = new List<UpgradeShare>();
-            if (!m_InstalledUpgrades.TryGetBuffer(owner, out DynamicBuffer<InstalledUpgrade> upgrades))
+            foreach (InstalledService upgrade in installed)
             {
-                return shares;
-            }
-            foreach (InstalledUpgrade installed in upgrades)
-            {
-                if (!m_PrefabRefs.HasComponent(installed.m_Upgrade) || m_Deleteds.HasComponent(installed.m_Upgrade))
+                if (upgrade.Target.Kind == UpgradeTargetKind.Item && upgrade.Target.Key == ownerKey)
                 {
                     continue;
                 }
-                Entity upgradePrefab = m_PrefabRefs[installed.m_Upgrade].m_Prefab;
-                if (!m_Workplaces.HasComponent(upgradePrefab))
+                if (upgrade.Target.Kind == UpgradeTargetKind.Item)
                 {
-                    continue;
+                    shares.Add(new UpgradeShare(upgrade.Target.Key, upgrade.Authored.Max, FactorScope.Item));
                 }
-                int workers = m_Workplaces[upgradePrefab].m_MaxWorkers;
-                UpgradeTarget target = TargetOf(upgradePrefab);
-                if (target.Kind == UpgradeTargetKind.Item && target.Key != ownerKey)
+                else
                 {
-                    shares.Add(new UpgradeShare(target.Key, workers, FactorScope.Item));
-                }
-                else if (target.Kind == UpgradeTargetKind.Shared)
-                {
-                    shares.Add(new UpgradeShare(ownerKey, workers, FactorScope.ServicesCategory));
+                    shares.Add(new UpgradeShare(ownerKey, upgrade.Authored.Max, FactorScope.ServicesCategory));
                 }
             }
             return shares;
-        }
-
-        UpgradeTarget TargetOf(Entity upgradePrefab)
-        {
-            UpgradeTarget cached;
-            if (m_TargetByUpgrade.TryGetValue(upgradePrefab, out cached))
-            {
-                return cached;
-            }
-            var keys = new List<string>();
-            if (m_Prefabs.TryGetPrefab(upgradePrefab, out PrefabBase prefab) && prefab.TryGet(out Game.Prefabs.ServiceUpgrade upgrade) && upgrade.m_Buildings != null)
-            {
-                foreach (BuildingPrefab building in upgrade.m_Buildings)
-                {
-                    keys.Add(BuildingItem(building));
-                }
-            }
-            UpgradeTarget target = UpgradeTarget.Of(keys);
-            m_TargetByUpgrade[upgradePrefab] = target;
-            return target;
-        }
-
-        string BuildingItem(BuildingPrefab building)
-        {
-            if (building == null || !m_Prefabs.TryGetEntity(building, out Entity entity))
-            {
-                return null;
-            }
-            return m_Classifier.Classify(ServiceTagReader.Read(m_EntityManager, entity));
         }
     }
 }

@@ -38,7 +38,7 @@ namespace JobMultiplier.Systems
             });
         }
 
-        public CityScan Run(bool verbose)
+        public CityScan Run(FactorTable factors, bool verbose)
         {
             Stopwatch clock = Stopwatch.StartNew();
             if (!m_WorkplacesOverride.HasValue)
@@ -49,7 +49,7 @@ namespace JobMultiplier.Systems
             var unclassifiedCompanies = new List<string>();
             var unclassifiedServices = new List<string>();
             int skipped = ScanCompanies(readings, unclassifiedCompanies);
-            skipped += ScanServices(readings, unclassifiedServices, verbose);
+            skipped += ScanServices(readings, unclassifiedServices, factors, verbose);
             UnemploymentTally unemployment = m_Unemployment.Scan();
             int unemployed = m_System.World.GetOrCreateSystemManaged<CountHouseholdDataSystem>().GetHouseholdCountData().Unemployed();
             clock.Stop();
@@ -81,7 +81,7 @@ namespace JobMultiplier.Systems
             return skipped;
         }
 
-        int ScanServices(List<WorkplaceReading> readings, List<string> unclassified, bool verbose)
+        int ScanServices(List<WorkplaceReading> readings, List<string> unclassified, FactorTable factors, bool verbose)
         {
             EntityManager entities = m_System.EntityManager;
             var lookups = new ServiceLookups(
@@ -97,8 +97,10 @@ namespace JobMultiplier.Systems
                 m_System.GetComponentLookup<Game.Citizens.Citizen>(true));
             PrefabSystem prefabs = m_System.World.GetOrCreateSystemManaged<PrefabSystem>();
             var classifier = new Core.ServiceClassifier(Core.ServiceRules.Ordered);
-            var upgrades = new UpgradeSplitter(entities, prefabs, classifier, lookups);
-            var scanner = new ServiceScanner(entities, prefabs.GetPrefabName, verbose, lookups, reader, upgrades);
+            var authored = new AuthoredPrefabs(Mod.Authored, prefabs.GetPrefabName);
+            var targets = new UpgradeTargets(entities, prefabs, classifier);
+            var upgrades = new UpgradeSplitter(authored, targets, lookups);
+            var scanner = new ServiceScanner(entities, prefabs.GetPrefabName, verbose, lookups, reader, upgrades, authored, factors);
             using (NativeArray<Entity> services = m_Services.ToEntityArray(Allocator.Temp))
             {
                 return scanner.Scan(services, readings, unclassified);
