@@ -48,7 +48,8 @@ namespace JobMultiplier.Systems
                 Mod.Log.Warn("Realistic Workplaces and Households is loaded: Job Multiplier does not support it. This classification only reads the city.");
             }
             CompleteDependency();
-            CityScan scan = m_Scan.Run();
+            CityScan scan = m_Scan.Run(Mod.Setting != null && Mod.Setting.VerboseLog);
+            Mod.Log.Info($"City statistics scanned in {scan.ScanMilliseconds:F1} ms");
             if (scan.Skipped > 0)
             {
                 Mod.Log.Warn($"{scan.Skipped} buildings could not be read and are missing from the totals");

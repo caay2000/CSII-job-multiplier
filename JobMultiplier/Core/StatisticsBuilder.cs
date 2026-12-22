@@ -10,7 +10,8 @@ namespace JobMultiplier.Core
             var city = new CityTotals();
             foreach (WorkplaceReading reading in readings)
             {
-                PreviewFigures preview = WorkplacePreview.Of(reading, factors.EffectiveFactor(reading.Key));
+                int factor = reading.Scope == FactorScope.ServicesCategory ? factors.CategoryFactor(Category.Services) : factors.EffectiveFactor(reading.Key);
+                PreviewFigures preview = WorkplacePreview.Of(reading, factor);
                 items.Add(reading, preview);
                 city.Add(reading, preview);
             }

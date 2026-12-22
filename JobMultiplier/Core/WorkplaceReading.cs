@@ -4,7 +4,7 @@ namespace JobMultiplier.Core
 {
     public sealed class WorkplaceReading
     {
-        public WorkplaceReading(string key, WorkplaceKind kind, WorkplaceCounts counts)
+        public WorkplaceReading(string key, WorkplaceKind kind, WorkplaceCounts counts, FactorScope scope = FactorScope.Item)
         {
             if (!JobCatalogue.Contains(key))
             {
@@ -13,6 +13,7 @@ namespace JobMultiplier.Core
             Key = key;
             Kind = kind;
             Counts = counts;
+            Scope = scope;
         }
 
         public string Key { get; }
@@ -20,5 +21,7 @@ namespace JobMultiplier.Core
         public WorkplaceKind Kind { get; }
 
         public WorkplaceCounts Counts { get; }
+
+        public FactorScope Scope { get; }
     }
 }
