@@ -79,6 +79,10 @@ namespace JobMultiplier.Systems
 
         public NativeList<BaselineChange> m_Changes;
 
+        public NativeList<CompanyOutlier> m_Outliers;
+
+        public bool m_CollectOutliers;
+
         public NativeArray<long> m_Stats;
 
         public short m_GracePeriod;
@@ -123,6 +127,10 @@ namespace JobMultiplier.Systems
 
                 CompanyBaseline baseline = hasBaseline ? m_Baselines[company] : default(CompanyBaseline);
                 int cap = CapOf(company, companyPrefab, property, extractor);
+                if (m_CollectOutliers && CompanyOutlierRule.IsOutlier(current, cap))
+                {
+                    m_Outliers.Add(new CompanyOutlier(companyPrefab, current, cap, LevelOf(property)));
+                }
                 var state = new CompanyPinState(hasBaseline, baseline.m_Property == property, baseline.m_Original, baseline.m_Target, cap, current, factor, false);
                 CompanyPinDecision decision = CompanyPinRule.Decide(state);
                 if (decision.Action == CompanyPinAction.Pinned)
@@ -179,13 +187,14 @@ namespace JobMultiplier.Systems
             {
                 return CompanyUtils.GetCompanyMaxFittingWorkers(company, property, ref m_PrefabRefs, ref m_ServiceCompanyDatas, ref m_BuildingDatas, ref m_BuildingPropertyDatas, ref m_SpawnableBuildingDatas, ref m_IndustrialProcessDatas, ref m_ExtractorCompanyDatas, ref m_Attacheds, ref m_SubAreaBufs, ref m_InstalledUpgrades, ref m_Lots, ref m_Geometries);
             }
-            int level = kIndustryDefaultLevel;
+            return CompanyUtils.GetIndustrialAndOfficeFittingWorkers(m_BuildingDatas[propertyPrefab], m_BuildingPropertyDatas[propertyPrefab], LevelOf(property), m_IndustrialProcessDatas[companyPrefab]);
+        }
+
+        int LevelOf(Entity property)
+        {
+            Entity propertyPrefab = m_PrefabRefs[property].m_Prefab;
             SpawnableBuildingData spawnable;
-            if (m_SpawnableBuildingDatas.TryGetComponent(propertyPrefab, out spawnable))
-            {
-                level = spawnable.m_Level;
-            }
-            return CompanyUtils.GetIndustrialAndOfficeFittingWorkers(m_BuildingDatas[propertyPrefab], m_BuildingPropertyDatas[propertyPrefab], level, m_IndustrialProcessDatas[companyPrefab]);
+            return m_SpawnableBuildingDatas.TryGetComponent(propertyPrefab, out spawnable) ? spawnable.m_Level : kIndustryDefaultLevel;
         }
 
         static short ClampCooldown(short cooldown, short grace)

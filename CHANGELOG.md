@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5 (2026-12-22)
+- Las empresas fijadas con Change Company no se tocan y su base pasa a ser el tope del edificio: al quitar el valor fijo ya no se lee el número del jugador.
+- Apply y Restore vanilla actúan al momento también con el juego en pausa.
+- El registro del resumen indica las empresas fijadas por Change Company. En modo detallado, lista las empresas por encima de max(5, tope) antes de fijarlas.
+
 ## 0.1.4 (2026-12-22)
 - Multiplicador de empresas (industria, comercio, oficinas, extractoras y almacenes): los puestos se fijan a tope del edificio o puestos originales, por el factor. Apply y Restore vanilla actúan al momento.
 - Los puestos originales se guardan en la partida por empresa. Una mudanza reinicia la base al tope del edificio nuevo. Las empresas fijadas con Change Company no se tocan.
