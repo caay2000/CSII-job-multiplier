@@ -20,7 +20,7 @@ namespace JobMultiplier.Core
         {
             if (state.Overridden)
             {
-                return CompanyPinDecision.Discard(state.HasBaseline);
+                return CompanyPinDecision.Discard();
             }
             int original = OriginalFor(state.HasBaseline, state.SameProperty, state.StoredOriginal, state.Current);
             if (state.FactorPercent == FactorRules.Neutral)

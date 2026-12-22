@@ -37,9 +37,9 @@ namespace JobMultiplier.Core
             return new CompanyPinDecision(CompanyPinAction.Idle, -1, false, 0, removeBaseline);
         }
 
-        public static CompanyPinDecision Discard(bool hadBaseline)
+        public static CompanyPinDecision Discard()
         {
-            return new CompanyPinDecision(CompanyPinAction.Discarded, -1, false, 0, hadBaseline);
+            return new CompanyPinDecision(CompanyPinAction.Discarded, -1, true, 0, false);
         }
     }
 }

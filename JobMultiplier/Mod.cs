@@ -34,6 +34,7 @@ namespace JobMultiplier
                 updateSystem.UpdateAt<CityStatisticsUISystem>(SystemUpdatePhase.UIUpdate);
                 updateSystem.UpdateAt<FactorPersistenceSystem>(SystemUpdatePhase.UIUpdate);
                 updateSystem.UpdateAt<ServiceMultiplierSystem>(SystemUpdatePhase.UIUpdate);
+                updateSystem.UpdateAt<CompanyRequestSystem>(SystemUpdatePhase.UIUpdate);
                 updateSystem.UpdateAfter<CompanyMultiplierSystem, IndustrialAISystem>(SystemUpdatePhase.GameSimulation);
             }
             catch (System.Exception e)
