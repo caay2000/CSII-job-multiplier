@@ -9,9 +9,13 @@ namespace JobMultiplier.Systems
     {
         const int kMaxSubObjectDepth = 3;
 
-        public static ServiceTags Read(EntityManager entityManager, Entity prefab)
+        public static ServiceTags Read(EntityManager entityManager, Entity prefab, string prefabName)
         {
             var tags = new ServiceTags();
+            if (WaterStations.IsNamed(prefabName))
+            {
+                tags.Add(WaterStations.ShipTag);
+            }
             AddIfPresent<ResearchFacilityData>(entityManager, prefab, tags, "Research");
             AddIfPresent<HospitalData>(entityManager, prefab, tags, "Healthcare");
             AddIfPresent<DeathcareFacilityData>(entityManager, prefab, tags, "Deathcare");
@@ -75,6 +79,11 @@ namespace JobMultiplier.Systems
             if (ComponentReads.TryGet(entityManager, prefab, out stop))
             {
                 tags.Add("Transport:" + stop.m_TransportType);
+            }
+            TransportStationData station;
+            if (ComponentReads.TryGet(entityManager, prefab, out station) && station.m_WatercraftRefuelTypes != 0)
+            {
+                tags.Add(WaterStations.ShipTag);
             }
             TransportDepotData depotTransport;
             if (ComponentReads.TryGet(entityManager, prefab, out depotTransport))

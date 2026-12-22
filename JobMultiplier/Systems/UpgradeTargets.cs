@@ -27,16 +27,32 @@ namespace JobMultiplier.Systems
                 return cached;
             }
             var keys = new List<string>();
-            if (m_Prefabs.TryGetPrefab(upgradePrefab, out PrefabBase prefab) && prefab.TryGet(out Game.Prefabs.ServiceUpgrade upgrade) && upgrade.m_Buildings != null)
+            if (m_EntityManager.HasBuffer<ServiceUpgradeBuilding>(upgradePrefab))
+            {
+                foreach (ServiceUpgradeBuilding building in m_EntityManager.GetBuffer<ServiceUpgradeBuilding>(upgradePrefab, true))
+                {
+                    keys.Add(BuildingItem(building.m_Building));
+                }
+            }
+            else if (m_Prefabs.TryGetPrefab(upgradePrefab, out PrefabBase prefab) && prefab.TryGet(out Game.Prefabs.ServiceUpgrade upgrade) && upgrade.m_Buildings != null)
             {
                 foreach (BuildingPrefab building in upgrade.m_Buildings)
                 {
                     keys.Add(BuildingItem(building));
                 }
             }
+            if (keys.Count == 0 && WaterStations.IsNamed(m_Prefabs.GetPrefabName(upgradePrefab)))
+            {
+                keys.Add(m_Classifier.Classify(new ServiceTags().Add(WaterStations.ShipTag)));
+            }
             UpgradeTarget target = UpgradeTarget.Of(keys);
             m_ByUpgrade[upgradePrefab] = target;
             return target;
+        }
+
+        string BuildingItem(Entity building)
+        {
+            return m_Classifier.Classify(ServiceTagReader.Read(m_EntityManager, building, m_Prefabs.GetPrefabName(building)));
         }
 
         string BuildingItem(BuildingPrefab building)
@@ -46,7 +62,7 @@ namespace JobMultiplier.Systems
             {
                 return null;
             }
-            return m_Classifier.Classify(ServiceTagReader.Read(m_EntityManager, entity));
+            return BuildingItem(entity);
         }
     }
 }

@@ -1,9 +1,10 @@
 # Changelog
 
 ## 0.1.3 (2026-12-22)
-- Apply activa los factores de servicios: el multiplicador de puestos de cada colegio, servicio y ampliación se aplica sobre sus valores originales. Industria, comercio y oficinas solo se previsualizan.
-- Los factores de servicios se guardan en la partida. Restore vanilla vuelve a 100 % y aplica en el momento.
+- Apply activa los factores de servicios (colegios, servicios y ampliaciones), sobre sus valores originales. Industria, comercio y oficinas solo se previsualizan.
+- Los factores de servicios se guardan en la partida. Restore vanilla vuelve a 100 % y aplica al momento. Al 100 % no se toca nada del juego.
 - Al subir puestos, los servicios reciben periodo de gracia de eficiencia.
+- Puertos y terminales de ferry y carga cuentan como Transporte marítimo. Con Realistic Workplaces cargado, el mod no escribe nada y Apply queda desactivado.
 
 ## 0.1.2 (2026-12-22)
 - Ventana del mod en el juego, con el botón de la esquina superior izquierda. Muestra las cifras de ciudad, categorías y elementos de la maqueta, sin aplicar nada todavía.

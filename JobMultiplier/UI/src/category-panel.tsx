@@ -65,14 +65,17 @@ export const CategoryPanel = ({ category, stats, factors }: CategoryPanelProps) 
             </div>
             <div style={c.foot}>
                 <div style={c.status}>{statusText(services, factors)}</div>
-                <button style={c.footButton} onClick={() => windowActions.restoreVanilla()}>Restore vanilla</button>
-                <button style={c.applyButton} disabled={!services || !factors?.changed} onClick={() => windowActions.apply()}>Apply</button>
+                <button style={c.footButton} disabled={!!factors?.blocked} onClick={() => windowActions.restoreVanilla()}>Restore vanilla</button>
+                <button style={c.applyButton} disabled={!services || !factors?.changed || !!factors?.blocked} onClick={() => windowActions.apply()}>Apply</button>
             </div>
         </div>
     );
 };
 
 const statusText = (services: boolean, factors: FactorState | null) => {
+    if (factors?.blocked) {
+        return "Disabled: Realistic Workplaces and Households is loaded. Job Multiplier changes nothing in this city.";
+    }
     if (!services) {
         return "Preview only: industry, commerce and offices are not applied yet.";
     }

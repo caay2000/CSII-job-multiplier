@@ -97,7 +97,7 @@ namespace JobMultiplier.Systems
                 m_System.GetComponentLookup<Game.Citizens.Citizen>(true));
             PrefabSystem prefabs = m_System.World.GetOrCreateSystemManaged<PrefabSystem>();
             var classifier = new Core.ServiceClassifier(Core.ServiceRules.Ordered);
-            var authored = new AuthoredPrefabs(Mod.Authored, prefabs.GetPrefabName);
+            var authored = new AuthoredPrefabs(Mod.Authored, prefabs);
             var targets = new UpgradeTargets(entities, prefabs, classifier);
             var upgrades = new UpgradeSplitter(authored, targets, lookups);
             var scanner = new ServiceScanner(entities, prefabs.GetPrefabName, verbose, lookups, reader, upgrades, authored, factors);

@@ -1,5 +1,6 @@
 using Colossal.UI.Binding;
 using JobMultiplier.Core;
+using JobMultiplier.Systems;
 
 namespace JobMultiplier.Panel
 {
@@ -54,6 +55,7 @@ namespace JobMultiplier.Panel
             writer.TypeBegin("JobMultiplier.Factors");
             Flag(writer, "changed", pending.HasServiceChanges);
             Flag(writer, "companies", pending.HasCompanyChanges);
+            Flag(writer, "blocked", ServiceMultiplierSystem.Blocked);
             writer.PropertyName("categories");
             writer.ArrayBegin(System.Enum.GetValues(typeof(Category)).Length);
             foreach (Category category in System.Enum.GetValues(typeof(Category)))

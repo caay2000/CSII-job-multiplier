@@ -6,6 +6,7 @@ using Unity.Entities;
 
 namespace JobMultiplier.Systems
 {
+    [FormerlySerializedAs("JobMultiplier.Systems.FactorPersistenceSystem, JobMultiplier")]
     public partial class FactorPersistenceSystem : GameSystemBase, IDefaultSerializable
     {
         public const int kVersion = 1;

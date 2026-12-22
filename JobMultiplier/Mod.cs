@@ -2,6 +2,7 @@ using Colossal.IO.AssetDatabase;
 using Colossal.Logging;
 using Game;
 using Game.Modding;
+using Game.Prefabs;
 using Game.SceneFlow;
 using JobMultiplier.Core;
 using JobMultiplier.Panel;
@@ -20,7 +21,7 @@ namespace JobMultiplier
 
         public static FactorTable Factors { get; } = new FactorTable();
 
-        public static AuthoredServices Authored { get; } = new AuthoredServices();
+        public static AuthoredServices<PrefabID> Authored { get; } = new AuthoredServices<PrefabID>();
 
         public void OnLoad(UpdateSystem updateSystem)
         {

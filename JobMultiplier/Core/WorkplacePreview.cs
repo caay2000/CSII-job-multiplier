@@ -9,13 +9,13 @@ namespace JobMultiplier.Core
             {
                 return new PreviewFigures(0, counts.Current);
             }
+            if (reading.Kind == WorkplaceKind.Service && counts.ScaledMax.HasValue && counts.ScaledMax.Value != counts.GameMax)
+            {
+                return new PreviewFigures(counts.ScaledMax.Value, 0);
+            }
             if (factorPercent == FactorRules.Neutral || (reading.Kind == WorkplaceKind.Company && counts.GameMax <= 0))
             {
                 return new PreviewFigures(counts.Current, 0);
-            }
-            if (reading.Kind == WorkplaceKind.Service && counts.ScaledMax.HasValue)
-            {
-                return new PreviewFigures(counts.ScaledMax.Value, 0);
             }
             int target = reading.Kind == WorkplaceKind.Company
                 ? WorkerTargets.CompanyTarget(counts.GameMax, factorPercent)

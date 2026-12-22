@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Game.Prefabs;
 using JobMultiplier.Core;
@@ -8,26 +7,40 @@ namespace JobMultiplier.Systems
 {
     public sealed class AuthoredPrefabs
     {
-        readonly AuthoredServices m_Store;
-        readonly Func<Entity, string> m_PrefabName;
-        readonly Dictionary<Entity, ServiceWorkers> m_ByPrefab = new Dictionary<Entity, ServiceWorkers>();
+        readonly AuthoredServices<PrefabID> m_Store;
+        readonly PrefabSystem m_Prefabs;
+        readonly Dictionary<Entity, PrefabID> m_Ids = new Dictionary<Entity, PrefabID>();
 
-        public AuthoredPrefabs(AuthoredServices store, Func<Entity, string> prefabName)
+        public AuthoredPrefabs(AuthoredServices<PrefabID> store, PrefabSystem prefabs)
         {
             m_Store = store;
-            m_PrefabName = prefabName;
+            m_Prefabs = prefabs;
         }
 
         public ServiceWorkers Of(Entity prefab, WorkplaceData current)
         {
-            ServiceWorkers authored;
-            if (m_ByPrefab.TryGetValue(prefab, out authored))
+            return m_Store.Resolve(IdOf(prefab), new ServiceWorkers(current.m_MaxWorkers, current.m_MinimumWorkersLimit));
+        }
+
+        public bool WasScaled(Entity prefab)
+        {
+            return m_Store.WasScaled(IdOf(prefab));
+        }
+
+        public void Record(Entity prefab, ServiceWorkers written, bool scaled)
+        {
+            m_Store.Record(IdOf(prefab), written, scaled);
+        }
+
+        PrefabID IdOf(Entity prefab)
+        {
+            PrefabID id;
+            if (!m_Ids.TryGetValue(prefab, out id))
             {
-                return authored;
+                id = m_Prefabs.GetPrefab<PrefabBase>(prefab).GetPrefabID();
+                m_Ids[prefab] = id;
             }
-            authored = m_Store.Capture(m_PrefabName(prefab), new ServiceWorkers(current.m_MaxWorkers, current.m_MinimumWorkersLimit));
-            m_ByPrefab[prefab] = authored;
-            return authored;
+            return id;
         }
     }
 }
