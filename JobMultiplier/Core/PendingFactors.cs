@@ -13,6 +13,15 @@ namespace JobMultiplier.Core
 
         public bool HasChanges => !m_Table.SameAs(m_Applied);
 
+        public bool HasServiceChanges => !m_Table.SameServicesAs(m_Applied);
+
+        public bool HasCompanyChanges => !m_Table.SameCompaniesAs(m_Applied);
+
+        public void Committed(FactorTable applied)
+        {
+            m_Applied = applied.Copy();
+        }
+
         public void Begin(FactorTable applied)
         {
             m_Applied = applied.Copy();

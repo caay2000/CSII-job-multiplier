@@ -9,5 +9,6 @@ namespace JobMultiplier.Core
         public int Outside;
         public WorkplaceSlots Slots;
         public bool IsFixed;
+        public int? ScaledMax;
     }
 }

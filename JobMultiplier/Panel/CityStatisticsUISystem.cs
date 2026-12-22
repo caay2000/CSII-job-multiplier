@@ -35,7 +35,8 @@ namespace JobMultiplier.Panel
             AddBinding(new TriggerBinding<string, double>(Group, "setCategoryFactor", (category, percent) => ChangePending(() => m_Pending.SetCategory(category, percent))));
             AddBinding(new TriggerBinding<string, double>(Group, "setItemFactor", (key, percent) => ChangePending(() => m_Pending.SetItem(key, percent))));
             AddBinding(new TriggerBinding<string>(Group, "clearItemFactor", key => ChangePending(() => m_Pending.ClearItem(key))));
-            AddBinding(new TriggerBinding(Group, "restoreVanilla", () => ChangePending(m_Pending.RestoreVanilla)));
+            AddBinding(new TriggerBinding(Group, "restoreVanilla", RestoreVanilla));
+            AddBinding(new TriggerBinding(Group, "apply", ApplyServices));
             AddBinding(m_City = new RawValueBinding(Group, "city", WriteCity));
             AddBinding(m_Items = new RawValueBinding(Group, "items", WriteItems));
             AddBinding(m_Factors = new RawValueBinding(Group, "factors", WriteFactors));
@@ -79,7 +80,7 @@ namespace JobMultiplier.Panel
         void Refresh(float now)
         {
             CompleteDependency();
-            CityScan scan = m_Scan.Run(false);
+            CityScan scan = m_Scan.Run(m_Pending.Table, false);
             m_Report = StatisticsBuilder.Build(scan.Readings, m_Pending.Table, scan.UnemployedTotal, scan.Unemployment);
             m_City.Update();
             m_Items.Update();
@@ -105,6 +106,26 @@ namespace JobMultiplier.Panel
         void ChangePending(Action change)
         {
             change();
+            m_NextRefresh = 0f;
+        }
+
+        void ApplyServices()
+        {
+            if (!m_Pending.HasServiceChanges)
+            {
+                return;
+            }
+            Mod.Factors.CopyServicesFrom(m_Pending.Table);
+            m_Pending.Committed(Mod.Factors);
+            World.GetOrCreateSystemManaged<ServiceMultiplierSystem>().Request();
+            m_NextRefresh = 0f;
+        }
+
+        void RestoreVanilla()
+        {
+            Mod.Factors.Reset();
+            m_Pending.Begin(Mod.Factors);
+            World.GetOrCreateSystemManaged<ServiceMultiplierSystem>().Request();
             m_NextRefresh = 0f;
         }
 
