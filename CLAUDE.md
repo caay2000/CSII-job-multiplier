@@ -12,6 +12,8 @@ investigación en `docs/technical-notes.md`, pruebas manuales en `docs/in-game-c
 - Las empresas fijadas con Change Company no se tocan. Sin soporte de Realistic Workplaces.
 - Las 7 fases de la spec están mergeadas. Escribir en la partida es la parte delicada: revisar con lupa.
 
+Las entradas nuevas de `CHANGELOG.md` van en inglés; las anteriores están en español.
+
 ## Estado y pendiente
 
 - 0.1.7 desplegada y vista funcionando en partida (capturas en `docs/screenshots/`: empleos arriba y paro abajo).
@@ -25,4 +27,4 @@ investigación en `docs/technical-notes.md`, pruebas manuales en `docs/in-game-c
 - Puede publicarse tras la próxima partida, con las capturas de `docs/screenshots/`.
 - El mockup generado (`docs/mockups/multiplier-window.html`) lleva iconos, fuentes y textos del juego: no
   commitearlo. Se quitó del historial; las PRs 1 a 10 aún lo contienen y se ha aceptado.
-- Changelog en inglés.
+- El mockup se genera con `tools/build_mockup.py`; la spec lo cita, pero no está en el repo.
