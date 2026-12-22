@@ -1,45 +1,53 @@
-using System.Collections.Generic;
-using Game.Citizens;
 using Game.Companies;
+using Game.Citizens;
+using Game.Economy;
+using Game.Prefabs;
+using JobMultiplier.Core;
 using Unity.Collections;
 using Unity.Entities;
-using JobMultiplier.Core;
 
 namespace JobMultiplier.Systems
 {
     public sealed class WorkplaceReader
     {
+        const int kLevels = 5;
+
         readonly BufferLookup<Employee> m_Employees;
         readonly ComponentLookup<Citizen> m_Citizens;
-        readonly ComponentLookup<FreeWorkplaces> m_Free;
 
-        public WorkplaceReader(BufferLookup<Employee> employees, ComponentLookup<Citizen> citizens, ComponentLookup<FreeWorkplaces> free)
+        public WorkplaceReader(BufferLookup<Employee> employees, ComponentLookup<Citizen> citizens)
         {
             m_Employees = employees;
             m_Citizens = citizens;
-            m_Free = free;
         }
 
-        public WorkplaceCounts Read(Entity workplace, int gameMax, int current, bool isFixed)
+        public WorkplaceCounts Read(Entity workplace, WorkplaceFacts facts)
         {
-            var counts = new WorkplaceCounts { Buildings = 1, GameMax = gameMax, Current = current, IsFixed = isFixed };
+            var counts = new WorkplaceCounts { Buildings = 1, GameMax = facts.GameMax, Current = facts.Current, IsFixed = facts.IsFixed };
+            int[] employedByLevel = new int[kLevels];
             if (m_Employees.TryGetBuffer(workplace, out DynamicBuffer<Employee> employees))
             {
                 counts.Occupied = employees.Length;
                 foreach (Employee employee in employees)
                 {
+                    employedByLevel[System.Math.Min(kLevels - 1, (int)employee.m_Level)]++;
                     if (m_Citizens.TryGetComponent(employee.m_Worker, out Citizen citizen) && (citizen.m_State & CitizenFlags.Commuter) != 0)
                     {
                         counts.Outside++;
                     }
                 }
             }
-            if (m_Free.TryGetComponent(workplace, out FreeWorkplaces free))
+            if (facts.Data.HasValue)
             {
-                counts.FreeUneducated = free.m_Uneducated + free.m_PoorlyEducated;
-                counts.FreeEducated = free.m_Educated + free.m_WellEducated + free.m_HighlyEducated;
+                Workplaces slots = EconomyUtils.CalculateNumberOfWorkplaces(facts.Current, facts.Data.Value.m_Complexity, facts.BuildingLevel);
+                counts.FreeUneducated = FreeAt(slots, employedByLevel, 0) + FreeAt(slots, employedByLevel, 1);
             }
             return counts;
+        }
+
+        static int FreeAt(Workplaces slots, int[] employedByLevel, int level)
+        {
+            return System.Math.Max(0, slots[level] - employedByLevel[level]);
         }
     }
 }

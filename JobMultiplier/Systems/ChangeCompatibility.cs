@@ -20,9 +20,9 @@ namespace JobMultiplier.Systems
                     }
                 }
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                Mod.Log.Warn($"Change Company lookup failed: {e.Message}");
+                return null;
             }
             return null;
         }

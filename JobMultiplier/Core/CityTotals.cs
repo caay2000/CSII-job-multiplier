@@ -12,9 +12,13 @@ namespace JobMultiplier.Core
 
         public int Outside { get; private set; }
 
+        public int VacanciesBefore { get; private set; }
+
+        public int VacanciesAfter { get; private set; }
+
         public int VacanciesUneducated { get; private set; }
 
-        public int VacanciesEducated { get; private set; }
+        public int VacanciesEducated => VacanciesBefore - VacanciesUneducated;
 
         public int UnemployedTotal { get; private set; }
 
@@ -22,20 +26,18 @@ namespace JobMultiplier.Core
 
         public int UnemployedEducated { get; private set; }
 
-        public int VacanciesBefore => VacanciesUneducated + VacanciesEducated;
-
-        public int VacanciesAfter => System.Math.Max(0, JobsAfter - Occupied);
-
         public void Add(WorkplaceReading reading, PreviewFigures preview)
         {
             WorkplaceCounts counts = reading.Counts;
+            int before = Vacancies.Of(counts.Current, counts.Occupied);
             Buildings += counts.Buildings;
             JobsBefore += counts.Current;
             JobsAfter += preview.Total;
             Occupied += counts.Occupied;
             Outside += counts.Outside;
-            VacanciesUneducated += counts.FreeUneducated;
-            VacanciesEducated += counts.FreeEducated;
+            VacanciesBefore += before;
+            VacanciesUneducated += Vacancies.UneducatedOf(before, counts.FreeUneducated);
+            VacanciesAfter += Vacancies.Of(preview.Total, counts.Occupied);
         }
 
         public void SetUnemployment(int total, UnemploymentTally split)

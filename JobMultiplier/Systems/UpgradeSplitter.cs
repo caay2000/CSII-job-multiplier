@@ -8,15 +8,18 @@ namespace JobMultiplier.Systems
 {
     public struct UpgradeShare
     {
-        public UpgradeShare(string key, int workers)
+        public UpgradeShare(string key, int workers, FactorScope scope)
         {
             Key = key;
             Workers = workers;
+            Scope = scope;
         }
 
         public string Key { get; }
 
         public int Workers { get; }
+
+        public FactorScope Scope { get; }
     }
 
     public sealed class UpgradeSplitter
@@ -28,7 +31,7 @@ namespace JobMultiplier.Systems
         readonly ComponentLookup<PrefabRef> m_PrefabRefs;
         readonly ComponentLookup<Game.Common.Deleted> m_Deleteds;
         readonly ComponentLookup<WorkplaceData> m_Workplaces;
-        readonly Dictionary<Entity, string> m_ItemByUpgrade = new Dictionary<Entity, string>();
+        readonly Dictionary<Entity, UpgradeTarget> m_TargetByUpgrade = new Dictionary<Entity, UpgradeTarget>();
 
         public UpgradeSplitter(EntityManager entityManager, PrefabSystem prefabs, ServiceClassifier classifier, ServiceLookups lookups)
         {
@@ -41,7 +44,7 @@ namespace JobMultiplier.Systems
             m_Workplaces = lookups.Workplaces;
         }
 
-        public IReadOnlyList<UpgradeShare> SharesAwayFrom(Entity owner, string ownerKey)
+        public List<UpgradeShare> SharesAwayFrom(Entity owner, string ownerKey)
         {
             var shares = new List<UpgradeShare>();
             if (!m_InstalledUpgrades.TryGetBuffer(owner, out DynamicBuffer<InstalledUpgrade> upgrades))
@@ -59,18 +62,24 @@ namespace JobMultiplier.Systems
                 {
                     continue;
                 }
-                string key = ItemOf(upgradePrefab);
-                if (key != null && key != ownerKey)
+                int workers = m_Workplaces[upgradePrefab].m_MaxWorkers;
+                UpgradeTarget target = TargetOf(upgradePrefab);
+                if (target.Kind == UpgradeTargetKind.Item && target.Key != ownerKey)
                 {
-                    shares.Add(new UpgradeShare(key, m_Workplaces[upgradePrefab].m_MaxWorkers));
+                    shares.Add(new UpgradeShare(target.Key, workers, FactorScope.Item));
+                }
+                else if (target.Kind == UpgradeTargetKind.Shared)
+                {
+                    shares.Add(new UpgradeShare(ownerKey, workers, FactorScope.ServicesCategory));
                 }
             }
             return shares;
         }
 
-        string ItemOf(Entity upgradePrefab)
+        UpgradeTarget TargetOf(Entity upgradePrefab)
         {
-            if (m_ItemByUpgrade.TryGetValue(upgradePrefab, out string cached))
+            UpgradeTarget cached;
+            if (m_TargetByUpgrade.TryGetValue(upgradePrefab, out cached))
             {
                 return cached;
             }
@@ -82,9 +91,9 @@ namespace JobMultiplier.Systems
                     keys.Add(BuildingItem(building));
                 }
             }
-            string key = UpgradeAssignment.ItemOf(keys);
-            m_ItemByUpgrade[upgradePrefab] = key;
-            return key;
+            UpgradeTarget target = UpgradeTarget.Of(keys);
+            m_TargetByUpgrade[upgradePrefab] = target;
+            return target;
         }
 
         string BuildingItem(BuildingPrefab building)

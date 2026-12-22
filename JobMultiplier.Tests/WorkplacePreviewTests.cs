@@ -53,5 +53,11 @@ namespace JobMultiplier.Tests
             Assert.Equal(16, preview.Fixed);
             Assert.Equal(16, preview.Total);
         }
+
+        [Fact]
+        public void CompanyWithoutGameMaxKeepsItsCurrentWorkers()
+        {
+            Assert.Equal(7, WorkplacePreview.Of(Company(0, 7), 200).Total);
+        }
     }
 }

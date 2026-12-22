@@ -1,5 +1,8 @@
 using System;
+using Colossal.Serialization.Entities;
 using Colossal.UI.Binding;
+using Game;
+using Game.SceneFlow;
 using Game.UI;
 using JobMultiplier.Core;
 using JobMultiplier.Systems;
@@ -11,6 +14,7 @@ namespace JobMultiplier.Panel
     {
         public const string Group = "JobMultiplier.Statistics";
         const float kRefreshSeconds = 3f;
+        const float kLogSeconds = 60f;
 
         ValueBinding<bool> m_Open;
         RawValueBinding m_City;
@@ -18,6 +22,8 @@ namespace JobMultiplier.Panel
         CityStatisticsScan m_Scan;
         StatisticsReport m_Report;
         float m_NextRefresh;
+        float m_NextLog;
+        bool m_InGame;
 
         protected override void OnCreate()
         {
@@ -29,17 +35,33 @@ namespace JobMultiplier.Panel
             AddBinding(m_Items = new RawValueBinding(Group, "items", WriteItems));
         }
 
+        protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
+        {
+            base.OnGameLoadingComplete(purpose, mode);
+            m_InGame = mode == GameMode.Game;
+        }
+
+        protected override void OnGamePreload(Purpose purpose, GameMode mode)
+        {
+            base.OnGamePreload(purpose, mode);
+            m_InGame = false;
+            m_Report = null;
+            m_NextRefresh = 0f;
+            m_Open.Update(false);
+        }
+
         protected override void OnUpdate()
         {
             base.OnUpdate();
-            if (!m_Open.value || UnityEngine.Time.realtimeSinceStartup < m_NextRefresh)
+            float now = UnityEngine.Time.realtimeSinceStartup;
+            if (!m_InGame || !m_Open.value || now < m_NextRefresh)
             {
                 return;
             }
-            m_NextRefresh = UnityEngine.Time.realtimeSinceStartup + kRefreshSeconds;
+            m_NextRefresh = now + kRefreshSeconds;
             try
             {
-                Refresh();
+                Refresh(now);
             }
             catch (Exception e)
             {
@@ -47,13 +69,18 @@ namespace JobMultiplier.Panel
             }
         }
 
-        void Refresh()
+        void Refresh(float now)
         {
             CompleteDependency();
-            CityScan scan = m_Scan.Run();
+            CityScan scan = m_Scan.Run(false);
             m_Report = StatisticsBuilder.Build(scan.Readings, Mod.Factors, scan.UnemployedTotal, scan.Unemployment);
             m_City.Update();
             m_Items.Update();
+            if (now >= m_NextLog)
+            {
+                m_NextLog = now + kLogSeconds;
+                Mod.Log.Info($"City statistics refresh took {scan.ScanMilliseconds:F1} ms");
+            }
         }
 
         void SetOpen(bool open)
