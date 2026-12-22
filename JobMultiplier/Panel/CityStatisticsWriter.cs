@@ -1,0 +1,56 @@
+using Colossal.UI.Binding;
+using JobMultiplier.Core;
+
+namespace JobMultiplier.Panel
+{
+    public static class CityStatisticsWriter
+    {
+        public static void WriteCity(IJsonWriter writer, CityTotals city)
+        {
+            writer.TypeBegin("JobMultiplier.CityStats");
+            Number(writer, "buildings", city.Buildings);
+            Number(writer, "jobsBefore", city.JobsBefore);
+            Number(writer, "jobsAfter", city.JobsAfter);
+            Number(writer, "occupied", city.Occupied);
+            Number(writer, "outside", city.Outside);
+            Number(writer, "vacanciesBefore", city.VacanciesBefore);
+            Number(writer, "vacanciesAfter", city.VacanciesAfter);
+            Number(writer, "vacanciesUneducated", city.VacanciesUneducated);
+            Number(writer, "vacanciesEducated", city.VacanciesEducated);
+            Number(writer, "unemployed", city.UnemployedTotal);
+            Number(writer, "unemployedUneducated", city.UnemployedUneducated);
+            Number(writer, "unemployedEducated", city.UnemployedEducated);
+            writer.TypeEnd();
+        }
+
+        public static void WriteItems(IJsonWriter writer, ItemTotals items)
+        {
+            writer.ArrayBegin(JobCatalogue.Items.Count);
+            foreach (CatalogueItem item in JobCatalogue.Items)
+            {
+                ItemFigures figures = items.Get(item.Key);
+                writer.TypeBegin("JobMultiplier.ItemStats");
+                writer.PropertyName("key");
+                writer.Write(item.Key);
+                writer.PropertyName("name");
+                writer.Write(item.Name);
+                Number(writer, "buildings", figures.Buildings);
+                Number(writer, "gameMax", figures.GameMax);
+                Number(writer, "current", figures.Current);
+                Number(writer, "occupied", figures.Occupied);
+                Number(writer, "outside", figures.Outside);
+                Number(writer, "fixed", figures.Fixed);
+                Number(writer, "multiplied", figures.Multiplied);
+                Number(writer, "total", figures.Total);
+                writer.TypeEnd();
+            }
+            writer.ArrayEnd();
+        }
+
+        static void Number(IJsonWriter writer, string name, int value)
+        {
+            writer.PropertyName(name);
+            writer.Write(value);
+        }
+    }
+}

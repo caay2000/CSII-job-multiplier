@@ -3,6 +3,8 @@ using Colossal.Logging;
 using Game;
 using Game.Modding;
 using Game.SceneFlow;
+using JobMultiplier.Core;
+using JobMultiplier.Panel;
 using JobMultiplier.Settings;
 using JobMultiplier.Systems;
 
@@ -16,6 +18,8 @@ namespace JobMultiplier
 
         public static JobMultiplierSetting Setting { get; private set; }
 
+        public static FactorTable Factors { get; } = new FactorTable();
+
         public void OnLoad(UpdateSystem updateSystem)
         {
             Log.Info($"{nameof(OnLoad)} v{Version}");
@@ -23,6 +27,7 @@ namespace JobMultiplier
             {
                 RegisterSetting();
                 updateSystem.UpdateAt<CityClassificationSystem>(SystemUpdatePhase.UIUpdate);
+                updateSystem.UpdateAt<CityStatisticsUISystem>(SystemUpdatePhase.UIUpdate);
             }
             catch (System.Exception e)
             {
