@@ -98,7 +98,7 @@ instancias.
   parados = `CountHouseholdDataSystem`.
 
 ## Plan de implementación
-Estructura como `CSII-simple-transport`: `JobMultiplier/{Core,Components,Systems,Settings,Panel,UI}` y
+Estructura estándar de los mods: `JobMultiplier/{Core,Components,Systems,Settings,Panel,UI}` y
 `JobMultiplier.Tests`. La lógica (herencia de factores, objetivo, redondeos, agregados) va en `Core`, sin Unity y con
 tests. Cada fase es una versión con su PR y revisión.
 

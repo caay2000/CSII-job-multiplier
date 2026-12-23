@@ -41,7 +41,7 @@ Repo cloned and read (files: `Systems/CompanyWorkplacesSystem.cs`, `RWHCompanyWo
 - Read `WorkProviderSystem` and `CityServiceWorkplaceInitializeSystem` (decompiled game code) for government/service buildings: do they refresh `m_MaxWorkers` from the prefab?
 - Check RWH behavior (it may overwrite `WorkplaceData` or `m_MaxWorkers`).
 - Verify how to classify government buildings.
-- Create the repo `CSII-job-multiplier` following the structure of the other mods (e.g. `~/workspace/CSII-simple-transport`).
+- Create the repo `CSII-job-multiplier` following the structure of the other mods (done).
 - Decide how to apply factor changes at runtime (reapply from stored base values).
 
 ## Update 2026-12-22: RWH review and game code check (supersedes "Conclusion / decision")

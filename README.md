@@ -7,10 +7,10 @@ Early version (0.1.7). It has not yet been tested much in game. Make a copy of y
 
 ## Screenshots
 
-The window: industry at 100 % and with a pending change to 120 %.
+The window: industry at 100 % and with a pending change to 110 %.
 
 ![Industry at 100 %](docs/screenshots/window-industry-100.png)
-![Industry at 120 %](docs/screenshots/window-industry-120.png)
+![Industry at 110 %](docs/screenshots/window-industry-110.png)
 
 Custom factors per item in offices, and city services.
 
