@@ -3,7 +3,7 @@
 Cities: Skylines II mod that multiplies city jobs by a percentage you choose, per category and per item.
 Design: `docs/feature/` (spec). Research history: `docs/technical-notes.md`. Manual test list: `docs/in-game-checklist.md`.
 
-Early version (0.1.7). It has not yet been tested much in game. Make a copy of your save before you use it.
+Tested in a city of almost 200,000 inhabitants. It writes to your save, so make a copy before you use it.
 
 ## Screenshots
 
