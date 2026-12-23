@@ -1,5 +1,6 @@
 <Publish>
-	<ModId Value="" />
+	<!--Filled in with the number returned by the first Publish; NewVersion and Update need it.-->
+	<ModId Value="173786" />
 	<DisplayName Value="Job Multiplier" />
 	<ShortDescription Value="Multiply city jobs per category and item (industry, commerce, offices, services), with a preview window." />
 	<LongDescription>
