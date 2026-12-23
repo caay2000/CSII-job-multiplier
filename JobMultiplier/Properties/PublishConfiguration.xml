@@ -43,12 +43,17 @@ Every item starts at 100 %, which is the game's own number. An item without its 
 
 If you skip these steps, services and companies can stay multiplied after the mod is gone. Reinstalling the mod without restoring first can multiply them again.
 
-**Early version**
-This is an early version and it has not yet been tested much in game. Make a copy of your save before you use it. If something goes wrong, send the file Logs/JobMultiplier.log with your report.
+**Tested**
+It has been tested in my own city of almost 200,000 inhabitants. Still, it writes to your save, so make a copy before you use it. If something goes wrong, send the file Logs/JobMultiplier.log with your report, or open an issue on GitHub: https://github.com/caay2000/CSII-job-multiplier/issues
 
 Verbose log (Options, Main, General) adds one line per service building, and one line per company above its maximum, to the log when a city loads.
 	</LongDescription>
 	<Thumbnail Value="Properties/Thumbnail.png" />
+	<Screenshot Value="Properties/Screenshots/industry.jpg" />
+	<Screenshot Value="Properties/Screenshots/offices.jpg" />
+	<Screenshot Value="Properties/Screenshots/services.jpg" />
+	<Screenshot Value="Properties/Screenshots/jobs.jpg" />
+	<Screenshot Value="Properties/Screenshots/unemployed.jpg" />
 	<Tag Value="Code Mod" />
 	<ModVersion Value="0.1.7" />
 	<GameVersion Value="1.*" />
@@ -57,5 +62,7 @@ Verbose log (Options, Main, General) adds one line per service building, and one
 - First public release: job multipliers for industry, commerce, offices and services, with a preview window and Restore vanilla.
 - Change Company is respected. Realistic Workplaces and Households disables all changes.
 	</ChangeLog>
-	<AccessLevel Value="Private" />
+	<ExternalLink Type="github" Url="https://github.com/caay2000/CSII-job-multiplier" />
+	<!--Public, Private or Unlisted.-->
+	<AccessLevel Value="Public" />
 </Publish>
