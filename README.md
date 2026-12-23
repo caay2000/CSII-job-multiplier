@@ -12,9 +12,9 @@ The window: industry at 100 % and with a pending change to 110 %.
 ![Industry at 100 %](docs/screenshots/window-industry-100.png)
 ![Industry at 110 %](docs/screenshots/window-industry-110.png)
 
-Custom factors per item in offices, and city services.
+Offices at 120 % (pending), with the companies fixed in Change Company shown apart, and city services.
 
-![Custom office factors](docs/screenshots/window-offices-custom.png)
+![Offices at 120 %](docs/screenshots/window-offices-120.png)
 ![City services](docs/screenshots/window-services.png)
 
 The game's own city statistics around a change: jobs, workers, unemployed and company wealth.
