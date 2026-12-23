@@ -1,4 +1,5 @@
 <Publish>
+	<ModId Value="" />
 	<DisplayName Value="Job Multiplier" />
 	<ShortDescription Value="Multiply city jobs per category and item (industry, commerce, offices, services), with a preview window." />
 	<LongDescription>
