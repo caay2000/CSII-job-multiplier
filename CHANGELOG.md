@@ -1,7 +1,8 @@
 # Changelog
 
 ## 0.1.7 (2026-12-23)
-- El botón Apply se ve activo cuando hay cambios pendientes, y la X de cerrar se ve en claro.
+- First public release: job multipliers for industry, commerce, offices and services, with a preview window and Restore vanilla.
+- The Apply button looks active when there are pending changes, and the close X is shown in a lighter colour.
 
 ## 0.1.6 (2026-12-22)
 - Ficha para publicar: descripción en inglés, miniatura y guía de instalación, uso, límites y desinstalación en el README. Sin cambios de comportamiento en el juego.
