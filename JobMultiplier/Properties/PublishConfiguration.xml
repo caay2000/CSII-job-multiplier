@@ -60,6 +60,7 @@ Verbose log (Options, Main, General) adds one line per service building, and one
 	<Screenshot Value="Properties/Screenshots/jobs.jpg" />
 	<Screenshot Value="Properties/Screenshots/unemployed.jpg" />
 	<Tag Value="Code Mod" />
+	<ForumLink Value="https://forum.paradoxplaza.com/forum/threads/mod-job-multiplier.1956722/" />
 	<ModVersion Value="0.1.7" />
 	<GameVersion Value="1.*" />
 	<ChangeLog>
