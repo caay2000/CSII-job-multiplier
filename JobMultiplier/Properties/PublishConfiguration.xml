@@ -2,6 +2,9 @@
 	<DisplayName Value="Job Multiplier" />
 	<ShortDescription Value="Multiply city jobs per category and item (industry, commerce, offices, services), with a preview window." />
 	<LongDescription>
+**Why this mod exists**
+I don't enjoy building industrial zones. With plain zoning they come out ugly and unrealistic. With time and care they can look good, but a big city needs so many jobs that you end up repeating the same areas over and over. So I made a mod that raises the number of jobs in my city, to keep growing it without drawing more industrial zones. That is how Job Multiplier was born. In my current city of about 200,000 inhabitants it takes unemployment from 15 % down to 2 %.
+
 **What it does**
 Job Multiplier multiplies the jobs in your city by a percentage you choose, separately for each category and each item:
 - Industry: factories, raw-material extractors and warehouses.
