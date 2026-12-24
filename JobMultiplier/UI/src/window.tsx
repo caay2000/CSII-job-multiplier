@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Scrollable } from "cs2/ui";
 import { CATALOGUE, CatalogueCategory } from "./catalog";
 import { CityBar } from "./city-bar";
 import { CategoryPanel } from "./category-panel";
@@ -24,9 +23,7 @@ export const StatisticsWindow = () => {
                 <span style={c.title}>Job Multiplier</span>
                 <button style={c.close} onClick={() => windowActions.setOpen(false)}><div style={{ ...c.closeIcon, maskImage: `url(${CLOSE_ICON})` }} /></button>
             </div>
-            <Scrollable style={c.cityScroll} vertical trackVisibility="scrollable">
-                <CityBar city={city} />
-            </Scrollable>
+            <CityBar city={city} />
             <div style={c.columns}>
                 <Sidebar selectedId={category.id} onSelect={setSelected} factors={factors} stats={stats} />
                 <CategoryPanel category={category} stats={stats} factors={factors} />

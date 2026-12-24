@@ -1,8 +1,11 @@
 # Changelog
 
+## 0.1.9 (2026-12-24)
+- Fixes the 0.1.8 window layout in game: the table fills the window again and the city figures are no longer cut off.
+
 ## 0.1.8 (2026-12-24)
 - The window can be dragged by its title bar; it stays inside the screen and keeps its position until the game closes.
-- On small screens or large UI scales the table, sidebar and city figures scroll, and Apply and Restore vanilla stay visible.
+- On small screens or large UI scales the table and sidebar scroll, and Apply and Restore vanilla stay visible.
 
 ## 0.1.7 (2026-12-23)
 - First public release: job multipliers for industry, commerce, offices and services, with a preview window and Restore vanilla.
