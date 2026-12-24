@@ -7,8 +7,9 @@ research in `docs/technical-notes.md`, manual tests in `docs/in-game-checklist.m
 
 - Goal: a city with many residents and few jobs, without having to draw large industrial zones.
 - Factor per category with a per-item exception, in its own window.
-- 0.1.8: draggable window (asked by a user on the forum), clamped to the screen; table, sidebar and city figures use
-  the game's `Scrollable`, so Apply stays visible at large UI scales. Checked in a browser harness, not yet in game.
+- 0.1.8: draggable window (asked by a user on the forum), clamped to the screen; table and sidebar use the game's
+  `Scrollable`. 0.1.9 fixes the 0.1.8 layout, which passed a browser harness and broke in game: in inline styles use
+  `flex: 1`, not `flex: "1 1 0"`, and check layout changes in game.
 - Companies: `max(building ceiling, original jobs) x factor`, because the game does not respect the ceiling in
   warehouses, extractors, shops and some offices and industries (cause for the last two unexplained).
 - Companies pinned with Change Company are left alone. No Realistic Workplaces support.
