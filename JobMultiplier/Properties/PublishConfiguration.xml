@@ -61,12 +61,12 @@ Verbose log (Options, Main, General) adds one line per service building, and one
 	<Screenshot Value="Properties/Screenshots/unemployed.jpg" />
 	<Tag Value="Code Mod" />
 	<ForumLink Value="https://forum.paradoxplaza.com/forum/threads/mod-job-multiplier.1956722/" />
-	<ModVersion Value="0.1.7" />
+	<ModVersion Value="0.1.8" />
 	<GameVersion Value="1.*" />
 	<ChangeLog>
-0.1.7
-- First public release: job multipliers for industry, commerce, offices and services, with a preview window and Restore vanilla.
-- Change Company is respected. Realistic Workplaces and Households disables all changes.
+0.1.8
+- The window can be dragged by its title bar.
+- Better layout on small screens and large UI scales.
 	</ChangeLog>
 	<ExternalLink Type="github" Url="https://github.com/caay2000/CSII-job-multiplier" />
 	<!--Public, Private or Unlisted.-->
