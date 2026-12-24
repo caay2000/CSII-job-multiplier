@@ -1,3 +1,4 @@
+import { Scrollable } from "cs2/ui";
 import { CatalogueCategory } from "./catalog";
 import { ItemRow } from "./item-row";
 import { count } from "./format";
@@ -54,16 +55,18 @@ export const CategoryPanel = ({ category, stats, factors }: CategoryPanelProps) 
                 {!services && <div style={cell(WIDTH.number)}>Fixed (CC)</div>}
                 <div style={cell(WIDTH.number)}>Total</div>
             </div>
-            <div style={c.list}>
-                {category.groups.map((group) => (
-                    <div key={group.name}>
-                        <div style={c.groupTitle}>{group.name}</div>
-                        {group.items.map((entry) => (
-                            <ItemRow key={entry.key} entry={entry} stats={stats.get(entry.key) ?? { ...EMPTY, key: entry.key, factor }} services={services} />
-                        ))}
-                    </div>
-                ))}
-            </div>
+            <Scrollable style={c.list} vertical trackVisibility="scrollable">
+                <div style={c.listContent}>
+                    {category.groups.map((group) => (
+                        <div key={group.name}>
+                            <div style={c.groupTitle}>{group.name}</div>
+                            {group.items.map((entry) => (
+                                <ItemRow key={entry.key} entry={entry} stats={stats.get(entry.key) ?? { ...EMPTY, key: entry.key, factor }} services={services} />
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            </Scrollable>
             <div style={c.foot}>
                 <div style={c.status}>{statusText(factors)}</div>
                 <button style={c.footButton} disabled={!!factors?.blocked} onClick={() => windowActions.restoreVanilla()}>Restore vanilla</button>

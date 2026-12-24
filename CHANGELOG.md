@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8 (2026-12-24)
+- The window can be dragged by its title bar; it stays inside the screen and keeps its position until the game closes.
+- On small screens or large UI scales the table, sidebar and city figures scroll, and Apply and Restore vanilla stay visible.
+
 ## 0.1.7 (2026-12-23)
 - First public release: job multipliers for industry, commerce, offices and services, with a preview window and Restore vanilla.
 - The Apply button looks active when there are pending changes, and the close X is shown in a lighter colour.
