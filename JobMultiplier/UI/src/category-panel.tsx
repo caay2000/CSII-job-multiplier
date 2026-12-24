@@ -55,7 +55,7 @@ export const CategoryPanel = ({ category, stats, factors }: CategoryPanelProps) 
                 {!services && <div style={cell(WIDTH.number)}>Fixed (CC)</div>}
                 <div style={cell(WIDTH.number)}>Total</div>
             </div>
-            <Scrollable style={c.list} vertical trackVisibility="scrollable">
+            <Scrollable style={c.list} vertical trackVisibility="reserve">
                 <div style={c.listContent}>
                     {category.groups.map((group) => (
                         <div key={group.name}>
