@@ -10,6 +10,7 @@ research in `docs/technical-notes.md`, manual tests in `docs/in-game-checklist.m
 - 0.1.8: draggable window (asked by a user on the forum), clamped to the screen; table and sidebar use the game's
   `Scrollable`. 0.1.9 fixes the 0.1.8 layout, which passed a browser harness and broke in game: the likely cause is the
   `minHeight` set on flex items (game engine quirk, not confirmed). Check layout changes in game.
+- 0.1.10: Change column (Total minus Current, jobs and percent) per row, Jobs change per category, change in the sidebar and under City jobs, and a Legend button (`UI/src/legend.tsx`). UI only.
 - Companies: `max(building ceiling, original jobs) x factor`, because the game does not respect the ceiling in
   warehouses, extractors, shops and some offices and industries (cause for the last two unexplained).
 - Companies pinned with Change Company are left alone. No Realistic Workplaces support.
@@ -19,7 +20,7 @@ New `CHANGELOG.md` entries are in English; the older ones are in Spanish.
 
 ## Publishing
 
-- Published on Paradox Mods: ModId 173786, 0.1.7 on 2026-12-24 and 0.1.9 on 2026-12-25 (`NewVersion`; 0.1.8 was never uploaded), forum thread in `PublishConfiguration.xml`.
+- Published on Paradox Mods: ModId 173786, 0.1.7 on 2026-12-24, 0.1.9 and 0.1.10 on 2026-12-25 (`NewVersion`; 0.1.8 was never uploaded), forum thread in `PublishConfiguration.xml`.
 - `JobMultiplier/publish.sh Publish|NewVersion|Update` runs the ModPublisher from the Modding Toolchain; it builds
   in a Windows temp folder, so it is safe with the game open. `Update` cannot change an uploaded version's listing.
 - The first Publish creates the mod as private even with `AccessLevel Public`: change the visibility on the
@@ -27,7 +28,7 @@ New `CHANGELOG.md` entries are in English; the older ones are in Spanish.
 
 ## Status and pending
 
-- 0.1.9 published, deployed and seen working in game (screenshots in `docs/screenshots/`: jobs on top, unemployment below).
+- 0.1.10 published, deployed and seen working in game (screenshots in `docs/screenshots/`: jobs on top, unemployment below).
   The checklist has not been run item by item.
 - Run the checklist on a copy of the save and read `Logs/JobMultiplier.log`.
 - Known checklist errors: section 4 says "overridden by" and the log says "fixed by"; after a level-up the
