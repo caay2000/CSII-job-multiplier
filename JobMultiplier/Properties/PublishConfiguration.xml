@@ -65,8 +65,9 @@ Verbose log (Options, Main, General) adds one line per service building, and one
 	<GameVersion Value="1.*" />
 	<ChangeLog>
 0.1.9
-- The window can be dragged by its title bar.
-- Better layout on small screens and large UI scales.
+- The window can be dragged by its title bar. It stays inside the screen and keeps its position until the game closes.
+- On small screens or large UI scales, the table and sidebar scroll, and Apply and Restore vanilla stay visible.
+- The table fills the window and the city figures are no longer cut off.
 	</ChangeLog>
 	<ExternalLink Type="github" Url="https://github.com/caay2000/CSII-job-multiplier" />
 	<!--Public, Private or Unlisted.-->
