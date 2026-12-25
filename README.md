@@ -28,7 +28,7 @@ The game's own city statistics around a change: jobs, workers, unemployed and co
 
 - Multipliers from 25 % to 500 %, in steps of 5 %, for four categories: industry, commerce, offices and services.
 - Each item starts at 100 % and follows its category until you set its own value (**Reset** on a row gives it back to the category).
-- In-game window, opened with the button in the top-left corner. It shows city totals (jobs before and after, occupied, vacancies and unemployed, with and without education) and, for each category and item, the game's maximum, the current jobs, the occupied jobs, the result of the factor and the total.
+- In-game window, opened with the button in the top-left corner. It shows city totals (jobs before and after, occupied, vacancies and unemployed, with and without education) and, for each category and item, the game's maximum, the current jobs, the occupied jobs, the result of the factor, the total and the change (total minus current, in jobs and percent). The **Legend** button explains every figure.
 - Changes stay pending until **Apply**. Closing the window discards them. **Restore vanilla** sets everything back to 100 % at once.
 - Apply and Restore vanilla also work while the game is paused.
 - Companies: jobs = max(job capacity of the building, original jobs of the company) × factor.

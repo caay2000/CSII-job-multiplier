@@ -1,6 +1,6 @@
 import { CSSProperties } from "react";
 
-export const WIDTH = { tag: 64, number: 74, factor: 172, cellMargin: 6 };
+export const WIDTH = { tag: 64, number: 74, factor: 172, change: 118, cellMargin: 6 };
 
 const LINE = "1rem solid rgba(255,255,255,0.08)";
 const MUTED = "#a9b6c8";
@@ -18,7 +18,7 @@ export const nameCell: CSSProperties = { flex: 1, minWidth: 0, display: "flex", 
 
 export const c: Record<string, CSSProperties> = {
     window: {
-        position: "fixed", left: "20rem", top: "90rem", width: "1240rem", height: "820rem", maxWidth: "calc(100vw - 40rem)", maxHeight: "calc(100vh - 250rem)",
+        position: "fixed", left: "20rem", top: "90rem", width: "1360rem", height: "820rem", maxWidth: "calc(100vw - 40rem)", maxHeight: "calc(100vh - 250rem)",
         display: "flex", flexDirection: "column", pointerEvents: "auto", color: TEXT, fontSize: "14rem",
         backgroundColor: "rgba(20,28,43,0.96)", border: LINE, borderRadius: "6rem", boxShadow: "0 8rem 30rem rgba(0,0,0,0.45)",
     },
@@ -30,6 +30,9 @@ export const c: Record<string, CSSProperties> = {
     cityStat: { display: "flex", flexDirection: "column", width: "19.5%", paddingBottom: "6rem" },
     cityLabel: { fontSize: "11rem", letterSpacing: "1rem", textTransform: "uppercase", color: SECTION },
     cityValue: { fontSize: "18rem", fontWeight: 700 },
+    cityDelta: { fontSize: "13rem", fontWeight: 700 },
+    totalDelta: { fontSize: "12rem", fontWeight: 700 },
+    percent: { fontSize: "12rem", fontWeight: 400, marginLeft: "4rem" },
     columns: { flex: 1, minHeight: 0, display: "flex", flexDirection: "row" },
     side: { width: "230rem", flex: "none", display: "flex", flexDirection: "column", padding: "12rem 10rem", borderRight: LINE },
     sideList: { flex: 1, minHeight: 0 },
@@ -39,6 +42,11 @@ export const c: Record<string, CSSProperties> = {
     catIcon: { width: "24rem", height: "24rem", flex: "none", marginRight: "10rem" },
     catName: { flex: 1, fontWeight: 700 },
     catFactor: { color: MUTED, fontSize: "12rem", flex: "none" },
+    catFigures: { flex: "none", display: "flex", flexDirection: "column", alignItems: "flex-end" },
+    catChange: { fontSize: "12rem", fontWeight: 700 },
+    sideTotal: { flex: "none", display: "flex", flexDirection: "column", padding: "10rem 10rem 12rem", borderTop: LINE },
+    sideTotalLabel: { fontSize: "11rem", letterSpacing: "1rem", textTransform: "uppercase", color: SECTION },
+    sideTotalValue: { fontSize: "18rem", fontWeight: 700 },
     note: { marginTop: "auto", color: MUTED, fontSize: "12rem", lineHeight: "17rem" },
     main: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
     all: { display: "flex", flexDirection: "row", alignItems: "center", padding: "14rem 16rem", borderBottom: LINE },
@@ -60,6 +68,8 @@ export const c: Record<string, CSSProperties> = {
     tagCustom: { color: "#6bdc7a" },
     bold: { fontWeight: 700 },
     up: { color: "#6bdc7a" },
+    down: { color: "#ff8a7a" },
+    flat: { color: MUTED },
     outside: { color: "#c9a7ff" },
     fixed: { color: "#fbbf77" },
     factorCell: { ...cell(WIDTH.factor), display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "flex-end" },
@@ -74,4 +84,12 @@ export const c: Record<string, CSSProperties> = {
     footButton: { height: "36rem", flex: "none", marginLeft: "10rem", padding: "0 16rem", border: "none", borderRadius: "4rem", background: SOFT, color: TEXT, fontWeight: 700 },
     applyButton: { height: "36rem", flex: "none", marginLeft: "10rem", padding: "0 16rem", border: "none", borderRadius: "4rem", backgroundImage: GRADIENT, color: TEXT, fontWeight: 700 },
     applyDisabled: { opacity: 0.45 },
+    legend: { flex: 1, minHeight: 0 },
+    legendContent: { padding: "8rem 16rem 12rem" },
+    legendTitle: { margin: "12rem 0 6rem", fontSize: "12rem", letterSpacing: "1rem", textTransform: "uppercase", color: SECTION },
+    legendRow: { display: "flex", flexDirection: "row", padding: "4rem 0" },
+    legendTerm: { width: "190rem", flex: "none", fontWeight: 700, paddingRight: "12rem" },
+    legendText: { flex: 1, minWidth: 0, color: MUTED, lineHeight: "18rem" },
 };
+
+export const tone = (value: number): CSSProperties => (value > 0 ? c.up : value < 0 ? c.down : c.flat);

@@ -1,21 +1,24 @@
 import { Scrollable } from "cs2/ui";
 import { CatalogueCategory } from "./catalog";
 import { ItemRow } from "./item-row";
-import { count } from "./format";
+import { count, percentChange, signed } from "./format";
+import { Legend } from "./legend";
 import { Stepper } from "./stepper";
 import { categoryFactor, FactorState, ItemStats, windowActions } from "./window-bindings";
-import { c, cell, nameCell, WIDTH } from "./window-style";
+import { c, cell, nameCell, tone, WIDTH } from "./window-style";
 
 interface CategoryPanelProps {
     category: CatalogueCategory;
     stats: Map<string, ItemStats>;
     factors: FactorState | null;
+    showLegend: boolean;
+    onToggleLegend: () => void;
 }
 
 const EMPTY: ItemStats = { key: "", buildings: 0, gameMax: 0, current: 0, occupied: 0, outside: 0, fixed: 0, multiplied: 0, total: 0, factor: 100, custom: false };
 const ZERO = { gameMax: 0, current: 0, occupied: 0, outside: 0, multiplied: 0, fixed: 0, total: 0 };
 
-export const CategoryPanel = ({ category, stats, factors }: CategoryPanelProps) => {
+export const CategoryPanel = ({ category, stats, factors, showLegend, onToggleLegend }: CategoryPanelProps) => {
     const services = category.id === "services";
     const factor = categoryFactor(factors, category.id);
     const canApply = !!factors?.changed && !factors.blocked;
@@ -25,6 +28,7 @@ export const CategoryPanel = ({ category, stats, factors }: CategoryPanelProps) 
             gameMax: sum.gameMax + item.gameMax, current: sum.current + item.current, occupied: sum.occupied + item.occupied,
             outside: sum.outside + item.outside, multiplied: sum.multiplied + item.multiplied, fixed: sum.fixed + item.fixed, total: sum.total + item.total,
         }), ZERO);
+    const change = totals.total - totals.current;
     return (
         <div style={c.main}>
             <div style={c.all}>
@@ -42,6 +46,11 @@ export const CategoryPanel = ({ category, stats, factors }: CategoryPanelProps) 
                 <Total label="Multiplied" value={totals.multiplied} />
                 {!services && <Total label="Fixed in Change Company" value={totals.fixed} />}
                 <Total label="Total" value={totals.total} />
+                <div style={c.totalStat}>
+                    <span style={c.totalLabel}>Jobs change</span>
+                    <span style={{ ...c.totalValue, ...tone(change) }}>{signed(change)}</span>
+                    <span style={{ ...c.totalDelta, ...tone(change) }}>{percentChange(totals.current, totals.total)}</span>
+                </div>
             </div>
             <div style={c.head}>
                 <div style={nameCell}>Area</div>
@@ -54,8 +63,9 @@ export const CategoryPanel = ({ category, stats, factors }: CategoryPanelProps) 
                 <div style={cell(WIDTH.number)}>Multiplied</div>
                 {!services && <div style={cell(WIDTH.number)}>Fixed (CC)</div>}
                 <div style={cell(WIDTH.number)}>Total</div>
+                <div style={cell(WIDTH.change)}>Change</div>
             </div>
-            <Scrollable style={c.list} vertical trackVisibility="reserve">
+            {showLegend ? <Legend /> : <Scrollable style={c.list} vertical trackVisibility="reserve">
                 <div style={c.listContent}>
                     {category.groups.map((group) => (
                         <div key={group.name}>
@@ -66,9 +76,10 @@ export const CategoryPanel = ({ category, stats, factors }: CategoryPanelProps) 
                         </div>
                     ))}
                 </div>
-            </Scrollable>
+            </Scrollable>}
             <div style={c.foot}>
                 <div style={c.status}>{statusText(factors)}</div>
+                <button style={c.footButton} onClick={onToggleLegend}>{showLegend ? "Hide legend" : "Legend"}</button>
                 <button style={c.footButton} disabled={!!factors?.blocked} onClick={() => windowActions.restoreVanilla()}>Restore vanilla</button>
                 <button style={canApply ? c.applyButton : { ...c.applyButton, ...c.applyDisabled }} disabled={!canApply} onClick={() => windowActions.apply()}>Apply</button>
             </div>
