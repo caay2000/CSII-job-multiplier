@@ -13,7 +13,7 @@ const GRADIENT = "linear-gradient(to bottom, #55aef5, #2f7fd0)";
 const SOFT = "rgba(255,255,255,0.07)";
 const TEXT = "#f2f5f9";
 
-export const cell = (width: number): CSSProperties => ({ width: `${width}rem`, flex: "none", marginLeft: `${WIDTH.cellMargin}rem`, textAlign: "right" });
+export const cell = (width: number): CSSProperties => ({ width: `${width}rem`, flex: "none", marginLeft: `${WIDTH.cellMargin}rem`, textAlign: "right", whiteSpace: "nowrap" });
 export const nameCell: CSSProperties = { flex: 1, minWidth: 0, display: "flex", flexDirection: "row", alignItems: "center" };
 
 export const c: Record<string, CSSProperties> = {
