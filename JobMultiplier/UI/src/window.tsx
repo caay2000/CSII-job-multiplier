@@ -11,6 +11,7 @@ const CLOSE_ICON = "Media/Glyphs/Close.svg";
 
 export const StatisticsWindow = () => {
     const [selectedId, setSelected] = useState(CATALOGUE[0].id);
+    const [showLegend, setShowLegend] = useState(false);
     const city = useCity();
     const items = useItems();
     const factors = useFactors();
@@ -26,7 +27,7 @@ export const StatisticsWindow = () => {
             <CityBar city={city} />
             <div style={c.columns}>
                 <Sidebar selectedId={category.id} onSelect={setSelected} factors={factors} stats={stats} />
-                <CategoryPanel category={category} stats={stats} factors={factors} />
+                <CategoryPanel category={category} stats={stats} factors={factors} showLegend={showLegend} onToggleLegend={() => setShowLegend(!showLegend)} />
             </div>
         </div>
     );

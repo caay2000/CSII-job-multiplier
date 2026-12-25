@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.10 (2026-12-25)
+- New Change column (Total minus Current, in jobs and percent) per row, a Jobs change total per category, the change per category in the sidebar and the change of the whole city under City jobs.
+- New Legend button in the footer that explains every figure of the window.
+
 ## 0.1.9 (2026-12-24)
 - Fixes the 0.1.8 window layout in game: the table fills the window again and the city figures are no longer cut off.
 

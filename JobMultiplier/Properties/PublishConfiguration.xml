@@ -61,9 +61,13 @@ Verbose log (Options, Main, General) adds one line per service building, and one
 	<Screenshot Value="Properties/Screenshots/unemployed.jpg" />
 	<Tag Value="Code Mod" />
 	<ForumLink Value="https://forum.paradoxplaza.com/forum/threads/mod-job-multiplier.1956722/" />
-	<ModVersion Value="0.1.9" />
+	<ModVersion Value="0.1.10" />
 	<GameVersion Value="1.*" />
 	<ChangeLog>
+0.1.10
+- New Change column and Jobs change totals: how many jobs each row, category and the whole city gain or lose with the current factors, in jobs and in percent.
+- New Legend button in the window that explains every figure.
+
 0.1.9
 - The window can be dragged by its title bar. It stays inside the screen and keeps its position until the game closes.
 - On small screens or large UI scales, the table and sidebar scroll, and Apply and Restore vanilla stay visible.
