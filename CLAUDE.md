@@ -20,7 +20,7 @@ New `CHANGELOG.md` entries are in English; the older ones are in Spanish.
 
 ## Publishing
 
-- Published on Paradox Mods: ModId 173786, 0.1.7 on 2026-12-24, 0.1.9 and 0.1.10 on 2026-12-25 (`NewVersion`; 0.1.8 was never uploaded), forum thread in `PublishConfiguration.xml`.
+- Published on Paradox Mods: ModId 173786, 0.1.7 on 2026-12-24, 0.1.9 and 0.1.10 on 2026-12-25, 0.1.11 on 2026-12-27 (`NewVersion`; 0.1.8 was never uploaded). The ChangeLog in the XML holds only the entry of the version being uploaded, forum thread in `PublishConfiguration.xml`.
 - `JobMultiplier/publish.sh Publish|NewVersion|Update` runs the ModPublisher from the Modding Toolchain; it builds
   in a Windows temp folder, so it is safe with the game open. `Update` cannot change an uploaded version's listing.
 - The first Publish creates the mod as private even with `AccessLevel Public`: change the visibility on the
@@ -28,12 +28,13 @@ New `CHANGELOG.md` entries are in English; the older ones are in Spanish.
 
 ## Status and pending
 
-- 0.1.10 published, deployed and seen working in game (screenshots in `docs/screenshots/`: jobs on top, unemployment below).
+- 0.1.11 published and deployed: the company pass runs every 64 ticks over all companies (FpsProbe: 13.9 ms per frame at the top speed before, 0.8 ms after). Confirm the listing in game.
+- 0.1.10 seen working in game (screenshots in `docs/screenshots/`: jobs on top, unemployment below).
   The checklist has not been run item by item.
 - Run the checklist on a copy of the save and read `Logs/JobMultiplier.log`.
 - Known checklist errors: section 4 says "overridden by" and the log says "fixed by"; after a level-up the
   expected value is `max(ceiling, originals) x factor`.
-- Per-tick cost not measured; not confirmed that the save loads after removing the mod.
+- Per-tick cost measured with FPS Probe (see above); not confirmed that the save loads after removing the mod.
 - Before publishing: the old screenshots (`window-offices-custom.png`, `window-services.png`, taken with the
   earlier state of the save) show Occupied above City jobs in the header (90707 vs 76571; industry 25847 vs 23054)
   while the game's jobs chart showed about 91000. The two industry screenshots were retaken on 2026-12-23 and are
