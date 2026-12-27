@@ -66,15 +66,6 @@ Verbose log (Options, Main, General) adds one line per service building, and one
 	<ChangeLog>
 0.1.11
 - Lower performance cost: the company pass now runs once every 64 simulation ticks over all companies instead of every tick, so the cost no longer grows with the game speed. New or recalculated companies are adjusted within about a second.
-
-0.1.10
-- New Change column and Jobs change totals: how many jobs each row, category and the whole city gain or lose with the current factors, in jobs and in percent.
-- New Legend button in the window that explains every figure.
-
-0.1.9
-- The window can be dragged by its title bar. It stays inside the screen and keeps its position until the game closes.
-- On small screens or large UI scales, the table and sidebar scroll, and Apply and Restore vanilla stay visible.
-- The table fills the window and the city figures are no longer cut off.
 	</ChangeLog>
 	<ExternalLink Type="github" Url="https://github.com/caay2000/CSII-job-multiplier" />
 	<!--Public, Private or Unlisted.-->
