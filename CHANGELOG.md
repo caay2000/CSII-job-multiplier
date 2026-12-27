@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.11 (2026-12-27)
+- Lower performance cost: the company pass runs once every 64 simulation ticks over all companies instead of every tick (it cost about 14 ms per frame at the highest game speed in a large city). New or recalculated companies are adjusted within about a second; changing a factor or loading a save still applies immediately.
+- With verbose logging, the main-thread time of each pass is logged.
+
 ## 0.1.10 (2026-12-25)
 - New Change column (Total minus Current, in jobs and percent) per row, a Jobs change total per category, the change per category in the sidebar and the change of the whole city under City jobs.
 - New Legend button in the footer that explains every figure of the window.

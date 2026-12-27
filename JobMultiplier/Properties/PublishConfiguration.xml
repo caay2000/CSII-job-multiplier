@@ -61,9 +61,12 @@ Verbose log (Options, Main, General) adds one line per service building, and one
 	<Screenshot Value="Properties/Screenshots/unemployed.jpg" />
 	<Tag Value="Code Mod" />
 	<ForumLink Value="https://forum.paradoxplaza.com/forum/threads/mod-job-multiplier.1956722/" />
-	<ModVersion Value="0.1.10" />
+	<ModVersion Value="0.1.11" />
 	<GameVersion Value="1.*" />
 	<ChangeLog>
+0.1.11
+- Lower performance cost: the company pass now runs once every 64 simulation ticks over all companies instead of every tick, so the cost no longer grows with the game speed. New or recalculated companies are adjusted within about a second.
+
 0.1.10
 - New Change column and Jobs change totals: how many jobs each row, category and the whole city gain or lose with the current factors, in jobs and in percent.
 - New Legend button in the window that explains every figure.

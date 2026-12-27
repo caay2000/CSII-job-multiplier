@@ -20,6 +20,8 @@ namespace JobMultiplier.Systems
 {
     public partial class CompanyMultiplierSystem : GameSystemBase
     {
+        const int kPassInterval = 64;
+
         bool m_Ready;
         bool m_Requested;
         bool m_MapDirty = true;
@@ -30,13 +32,11 @@ namespace JobMultiplier.Systems
         ComponentType? m_Override;
         EntityQuery m_Framed;
         EntityQuery m_Unframed;
-        EntityQuery m_Changed;
         EntityQuery m_Overridden;
         EntityQuery m_Baselines;
         EntityQuery m_OverriddenBaselines;
         EntityQuery m_CompanyPrefabs;
         EntityQuery m_EfficiencyParameters;
-        SimulationSystem m_Simulation;
         NativeParallelHashMap<Entity, int> m_Factors;
         NativeArray<long> m_Stats;
         NativeList<BaselineChange> m_Changes;
@@ -52,13 +52,12 @@ namespace JobMultiplier.Systems
 
         public override int GetUpdateInterval(SystemUpdatePhase phase)
         {
-            return 1;
+            return kPassInterval;
         }
 
         protected override void OnCreate()
         {
             base.OnCreate();
-            m_Simulation = World.GetOrCreateSystemManaged<SimulationSystem>();
             m_Factors = new NativeParallelHashMap<Entity, int>(0, Allocator.Persistent);
             m_Stats = new NativeArray<long>(CompanyPinJob.kStatCount, Allocator.Persistent);
             m_Changes = new NativeList<BaselineChange>(Allocator.Persistent);
@@ -113,13 +112,20 @@ namespace JobMultiplier.Systems
                 m_Scheduled = false;
                 ApplyChanges();
             }
-            if (m_Factors.Count() == 0 && m_Baselines.IsEmpty)
+            if (m_MappedPrefabs == 0 && m_Baselines.IsEmpty)
             {
                 return;
             }
+            bool timed = Mod.Setting != null && Mod.Setting.VerboseLog;
+            long start = timed ? Stopwatch.GetTimestamp() : 0;
             ReleaseOverridden();
-            Schedule(false, false);
+            Schedule(false);
             m_Scheduled = true;
+            if (timed)
+            {
+                double ms = (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
+                Mod.Log.Info($"Company pass scheduled in {ms:F3} ms on the main thread");
+            }
         }
 
         public void RunRequest()
@@ -150,13 +156,13 @@ namespace JobMultiplier.Systems
             var watch = Stopwatch.StartNew();
             ReleaseOverridden();
             m_Outliers.Clear();
-            Schedule(true, true);
+            Schedule(true);
             Dependency.Complete();
             ApplyChanges();
             LogOutliers();
             long jobsBefore = m_Stats[CompanyPinJob.kJobsBefore];
             long restored = m_Stats[CompanyPinJob.kRestored];
-            Schedule(true, false);
+            Schedule(false);
             Dependency.Complete();
             ApplyChanges();
             watch.Stop();
@@ -172,7 +178,6 @@ namespace JobMultiplier.Systems
             m_Override = ChangeCompatibility.FindWorkplacesOverride();
             m_Framed = GetEntityQuery(Companies(new ComponentType[] { ComponentType.ReadOnly<UpdateFrame>() }, NoneFilter()));
             m_Unframed = GetEntityQuery(Companies(new ComponentType[0], NoneFilterWith(ComponentType.ReadOnly<UpdateFrame>())));
-            m_Changed = GetEntityQuery(Companies(new ComponentType[0], NoneFilter()));
             m_Baselines = GetEntityQuery(ComponentType.ReadOnly<CompanyBaseline>());
             m_CompanyPrefabs = GetEntityQuery(ComponentType.ReadOnly<PrefabData>(), ComponentType.ReadOnly<IndustrialProcessData>());
             m_EfficiencyParameters = GetEntityQuery(ComponentType.ReadOnly<BuildingEfficiencyParameterData>());
@@ -258,30 +263,13 @@ namespace JobMultiplier.Systems
             EntityManager.RemoveComponent<CompanyBaseline>(m_OverriddenBaselines);
         }
 
-        void Schedule(bool full, bool collect)
+        void Schedule(bool collect)
         {
             var zero = new ZeroStatsJob { m_Stats = m_Stats };
             Dependency = Unity.Jobs.IJobExtensions.Schedule(zero, Dependency);
-            if (full)
-            {
-                m_Framed.ResetFilter();
-            }
-            else
-            {
-                m_Framed.SetSharedComponentFilter(new UpdateFrame { m_Index = CurrentUpdateFrame() });
-            }
+            m_Framed.ResetFilter();
             Dependency = CreateJob(collect).Schedule(m_Framed, Dependency);
             Dependency = CreateJob(collect).Schedule(m_Unframed, Dependency);
-            if (!full)
-            {
-                m_Changed.SetChangedVersionFilter(ComponentType.ReadOnly<PropertyRenter>());
-                Dependency = CreateJob(collect).Schedule(m_Changed, Dependency);
-            }
-        }
-
-        uint CurrentUpdateFrame()
-        {
-            return SimulationUtils.GetUpdateFrame(m_Simulation.frameIndex, IndustrialAISystem.kUpdatesPerDay, 16);
         }
 
         CompanyPinJob CreateJob(bool collect)
